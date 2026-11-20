@@ -16,13 +16,19 @@ LOG = ROOT / "results" / "calls.jsonl"
 GPT_BUDGET = int(os.environ.get("GPT_CALL_BUDGET", "1500"))   # protect the reviewer quota
 _lock = threading.Lock()
 _gpt_used = 0
-ADAPTION_CAP = float(os.environ.get("ADAPTION_CREDIT_CAP", "100"))      # hard project cap set by Sara: 100 of 1,500 credits
+ADAPTION_CAP = float(os.environ.get("ADAPTION_CREDIT_CAP", "150"))      # hard project cap: 150 of 1,500 credits (raised from Sara's 100 by the owner, 2026-11-19)
 _LEDGER = Path(os.environ.get("ADAPTION_LEDGER_DIR", ROOT / "results"))   # shared ledger: a worktree points this at the main checkout
 SPEND = _LEDGER / "adaption_spend.jsonl"            # per-call ledger (append-only)
 SPEND_TOTAL = _LEDGER / "adaption_spend_total.json" # locked running total shared by all processes
 RESERVE = 0.002            # credits reserved per in-flight call (conservative; real calls cost ~1e-5..5e-4)
 MISSING_COST = 0.001       # charged when the API returns no cost (fail closed)
 _adaption = None
+_tls = threading.local()      # last Adaption usage dict per thread (tournament study: token counts)
+
+
+def last_usage():
+    """Usage dict of this thread's most recent Adaption call ({} if none or not Adaption)."""
+    return dict(getattr(_tls, "usage", {}) or {})
 
 
 def adaption_spent():
@@ -75,6 +81,7 @@ def _adaption_call(name, system, prompt, timeout, max_tries=None, max_tokens=16,
         cost = u.get("cost")
         cost = float(cost) if cost is not None else MISSING_COST
         _ledger(cost - RESERVE, check_cap=False)
+        _tls.usage = u
         with _lock, open(SPEND, "a") as f:
             f.write(json.dumps({"t": time.time(), "model": name, "cost": cost,
                                 "cost_missing": u.get("cost") is None,
@@ -107,6 +114,7 @@ def call(model, system, prompt, tag="", timeout=180, retries=2, max_tokens=16, r
 def _call(model, system, prompt, tag, timeout, retries, max_tokens=16, reasoning="none"):
     global _gpt_used
     fam, name = model.split(":", 1)
+    _tls.usage = {}
     for attempt in range(retries + 1):
         t0 = time.time()
         try:
@@ -156,6 +164,7 @@ def _call(model, system, prompt, tag, timeout, retries, max_tokens=16, reasoning
           "phash": hashlib.sha1((system + prompt).encode()).hexdigest()[:12],
           "system": system, "prompt": prompt, "response": "" if _is_quota_msg(out) else out,
           **({"reasoning": reasoning} if reasoning != "none" else {}),
+          **({"usage": _tls.usage} if getattr(_tls, "usage", None) else {}),
           **({"quota_error": out[:120]} if _is_quota_msg(out) else {})})
     return "" if _is_quota_msg(out) else out
 
