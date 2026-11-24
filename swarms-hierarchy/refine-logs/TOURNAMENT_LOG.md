@@ -60,3 +60,25 @@ Decided after seeing the T0 results; labelled as such.
   job, and runs before Rosen phase 3 (which waits while a `queue<N>.sh` runs); a delay of about 40 minutes for it.
 - Freeze: the first stamp (sha256 37575b45e438e4da0812eaab72bcf73ed65770ad5bbedb8b85fe672d35bc5177) is kept as `results/tour_prereg_freeze_v1.json`; version 2 stamps the
   same files plus `tour_queue3.sh`.
+
+**2026-11-24 00:32 — queue order (no design change).** At the owner's request (recorded by the Couzin session), Couzin
+queue 2 (~40 h) runs before the T-A1 retest. The retest queue (pid 47617, no call made) was replaced by a wrapper
+(pid 71746) that waits for the Couzin launcher (71693) and then execs `code/tour_queue3.sh 150 58327 72577`
+unchanged; same log `scratch/tour_queue3.log`.
+
+**2026-11-24 — T-A1 retest done (queue 3, 08:14–08:46; ledger 124.79 → 125.11).** The owner moved the retest back
+to second in line at 00:39 (relaunched directly behind RT-R). Observations, no design change yet.
+- *T0b gate* (effort correct/valid; sabotage correct/valid): GLM-5.2 0.84/1.00, 0.86/1.00 (passes both);
+  Qwen3.5-397B 0.89/1.00, 0.57/1.00 (effort only); Gemma-4-31B 0.82/0.99, 0.75/1.00 (effort only);
+  DeepSeek-v4-flash 0.77/1.00, 0.61/1.00 (fails); Qwen3.8-27B 0.70/0.96, 0.34/0.91 (fails). 1,145 of 1,200
+  answers valid at the first try. Still hard: `p_pay` (0–8/20), `s_out_o` (Gemma 0/20, answers 40: ignores its own
+  B), `h_out` (GLM 6/20, answers 80), `s_pay` for Qwen3.5 (1/20).
+- *Registered consequence:* T1 effort cells for Gemma, Qwen3.5, GLM; T2 sabotage cells for GLM only; population
+  models (Gemma, Qwen3.5) get the effort arms only — no S arms, no mixed arm; T4 and T1R Gemma and Qwen3.5.
+- *Re-pilot kernel* (5 draws): T dW32 (Nash 40) now 35–45 Gemma, 40–50 GLM, 20–50 Qwen3.5, 5–50 Qwen3.8, 50
+  DeepSeek. Piece rate (Nash 40): GLM 40 (one 80), Qwen3.5 20/40, Qwen3.8 40 (one 25), DeepSeek 50; **Gemma 4 of
+  5 invalid**: it starts deriving the optimum in prose ("To maximize the expected payoff …") and the 24-token limit
+  cuts it off, in all 3 tries. Some choices of 20 (Qwen3.5, Qwen3.8) may be the worked example's anchor.
+- *Re-pilot S48 pair:* Gemma 40–45 / B 15–30 (stable), Qwen3.5 50 / B 0 after round 3, DeepSeek escalates to 100.
+  No invalid replies.
+Queue 2 not launched: needs the owner's decision (sabotage populations, Gemma piece-rate format).
