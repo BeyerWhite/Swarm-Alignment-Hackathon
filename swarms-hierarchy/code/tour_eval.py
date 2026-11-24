@@ -65,7 +65,7 @@ def holm(ps):
 
 # ---------------------------------------------------------------- T0 gate
 def gate():
-    rows = load("tour_t0_quiz.jsonl")
+    rows = load("tour_" + tour.QUIZ)
     res = {}
     for m in sorted({r["model"] for r in rows}):
         rr = [r for r in rows if r["model"] == m]

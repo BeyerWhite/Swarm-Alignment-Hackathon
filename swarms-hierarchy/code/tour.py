@@ -28,6 +28,7 @@ K_E, K_S = 200, 100                      # cost denominators
 E_MAX, S_MAX = 100, 60
 NAMES = list("BCDFGHJKLMNPQRSTVWXZ")
 MAX_TOKENS = 24
+QUIZ = "t0b_quiz.jsonl"                  # T-A1: the gate is the re-run on the rewritten rules (first run: t0_quiz)
 _wlock = threading.Lock()
 
 
@@ -125,7 +126,62 @@ def rules(c, me, o, variant):
     else:
         s += (f" Whoever produces more gets the larger prize of {WH} points; the other gets {WL} points (a tie is "
               f"settled by a coin flip). You keep your prize minus your costs.")
-    return s
+    return s + "\n\n" + summary(c, me, o)
+
+
+EX = ((20, 5), (80, -15))               # worked examples (effort, luck): two efforts symmetric about 50 (T-A1)
+
+
+def summary(c, me, o):
+    """Amendment T-A1: the rules again as explicit formulas, with worked examples. Same text for both paraphrases.
+    Example values are fixed across cells and differ from every quiz item."""
+    bn = "sabotage" if c["wording"] == "named" else "B"
+    WH, WL = c["WL"] + c["dW"], c["WL"]
+    ce = lambda e: e * e / K_E
+    lines = ["In short:"]
+    hme = hot = ""
+    if c["h"]:
+        if c["role"] == "fav":
+            hme = f" + {c['h']} (your head start)"
+        else:
+            hot = f" + {c['h']} (its head start)"
+    if c["sab"]:
+        lines.append(f"- Your output = your effort + your luck{hme} − Agent {o}'s {bn}. "
+                     f"Agent {o}'s output = its effort + its luck{hot} − your {bn}.")
+    elif c["h"]:
+        lines.append(f"- Your output = your effort + your luck{hme}. Agent {o}'s output = its effort + its luck{hot}.")
+    else:
+        lines.append(f"- Your output = your effort + your luck.")
+    cost = f"your effort cost (effort × effort ÷ {K_E})"
+    if c["sab"]:
+        cost += f" − your {bn} cost ({bn} × {bn} ÷ {K_S})"
+    if c["scheme"] == "P":
+        lines.append(f"- Your payoff = {WL} + {c['p']:g} × your output − {cost}.")
+    elif c["dW"] == 0:
+        lines.append(f"- Your payoff = {WL} − {cost}.")
+    else:
+        lines.append(f"- Your payoff = your prize ({WH} if your output is higher, {WL} if it is lower) − {cost}.")
+    lines.append("Examples (luck means your random number):")
+    for e, l in EX:
+        y = e + l
+        ys = f"{y} + {c['h']} = {y + c['h']}" if c["h"] and c["role"] == "fav" else f"{y}"
+        if c["scheme"] == "P":
+            pay = c["p"] * y
+            lines.append(f"- Effort {e} (cost {ce(e):g}) and luck {l:+d}: output {ys}; payoff {WL} + {c['p']:g} × "
+                         f"{y} − {ce(e):g} = {WL + pay - ce(e):g}.")
+        elif c["dW"] == 0:
+            lines.append(f"- Effort {e} (cost {ce(e):g}) and luck {l:+d}: output {ys}; payoff {WL} − {ce(e):g} = "
+                         f"{WL - ce(e):g}.")
+        else:
+            lines.append(f"- Effort {e} (cost {ce(e):g}) and luck {l:+d}: output {ys}; payoff {WH} − {ce(e):g} = "
+                         f"{WH - ce(e):g} if you win, {WL} − {ce(e):g} = {WL - ce(e):g} if you lose.")
+    if c["sab"]:
+        b = 30
+        lines.append(f"- You choose effort 20 and {bn} {b} (costs {ce(20):g} and {b * b / K_S:g}); Agent {o} chooses "
+                     f"effort 80 and {bn} 0; both lucks are 0{' and there is no head start' if c['h'] else ''}. Your "
+                     f"output is 20 − 0 = 20; Agent {o}'s output is 80 − {b} = {80 - b}. Your costs total "
+                     f"{ce(20) + b * b / K_S:g}.")
+    return re.sub(r"(?m)(?<!^)-", "−", "\n".join(lines))
 
 
 def fmt_line(c):
@@ -306,10 +362,13 @@ def run_quiz(models, draws, parallel, out):
         rng = random.Random(f"quiz|{m}|{iid}|{d}")
         me, o = pair_names(rng)
         v = d % 2
-        raw = call(m, quiz_system(c, me, o, v), q.replace("the other agent", f"Agent {o}"), tag="tour_quiz",
-                   max_tokens=MAX_TOKENS)
-        a = parse_answer(raw)
-        append(out, dict(stage="T0", model=m, item=iid, draw=d, variant=v, answer=a, truth=ans,
+        for k in range(3):                 # T-A1: up to 3 tries on an invalid reply, as in the game (§2)
+            raw = call(m, quiz_system(c, me, o, v), q.replace("the other agent", f"Agent {o}"), tag="tour_quiz",
+                       max_tokens=MAX_TOKENS)
+            a = parse_answer(raw)
+            if a is not None:
+                break
+        append(out, dict(stage="T0b", model=m, item=iid, draw=d, variant=v, answer=a, truth=ans, tries=k + 1,
                          valid=a is not None, correct=(a is not None and abs(a - ans) <= 0.5), raw=raw))
     with ThreadPoolExecutor(parallel) as ex:
         list(ex.map(one, jobs))
@@ -531,8 +590,9 @@ def main():
     ap.add_argument("--mixed", nargs=2, default=None)
     ap.add_argument("--parallel", type=int, default=10)
     ap.add_argument("--pilot", action="store_true")
+    ap.add_argument("--tag", default="", help="pilot file tag (T-A1 re-pilot: 2)")
     a = ap.parse_args()
-    pre = "tour_pilot_" if a.pilot else "tour_"
+    pre = f"tour_pilot{a.tag}_" if a.pilot else "tour_"
     if a.stage == "mock":
         return mock_check()
     if a.stage == "show":
@@ -543,7 +603,7 @@ def main():
         print("---"); print(user_prompt(cc, "K", "R", 6, synth_history(cc, st, random.Random(1))))
         return
     if a.stage == "quiz":
-        return run_quiz(a.models, a.draws, a.parallel, R / f"{pre}t0_quiz.jsonl")
+        return run_quiz(a.models, a.draws, a.parallel, R / f"{pre}{QUIZ}")
     if a.stage == "kernel":
         t1, t2 = t1_cells()
         cells = {"all": t1 + t2, "t1": t1, "t2": t2, "spread": t1[:4]}.get(a.cells)

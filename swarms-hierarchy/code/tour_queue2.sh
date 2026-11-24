@@ -23,7 +23,7 @@ if [ -n "$2" ]; then
   echo "=== $(date '+%F %T') pid $2 exited"
 fi
 $PY code/tour_freeze.py check || { echo "=== frozen files changed; not starting"; exit 5; }
-[ -f results/tour_t0_quiz.jsonl ] || { echo "=== T0 gate missing; not starting"; exit 4; }
+[ -f results/tour_t0b_quiz.jsonl ] || { echo "=== T0 gate missing; not starting"; exit 4; }
 
 set -a; . "$MAIN/.secrets/adaption.env"; set +a
 export ADAPTION_CREDIT_CAP=$CAP ADAPTION_LEDGER_DIR=$MAIN/results ADAPTION_RPM=48 ADAPTION_429_SLEEP=30 ADAPTION_MAX_TRIES=40 LLM_MAX_CONC=12
