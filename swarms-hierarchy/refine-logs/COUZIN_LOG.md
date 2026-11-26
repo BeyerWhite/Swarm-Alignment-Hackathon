@@ -189,3 +189,17 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
   - one live GPT decision, a one-word valid reply in 3.9 s.
 - **First run of `couzin_exact.py`.** Gemma's minority wins *rise* with uninformed agents under simultaneous start
   (p = 0.003; Firth +0.21 [+0.05, +0.37]). The registered H5 could not show this because of separation.
+
+## 2026-11-26 14:24: Qwen run made next on Adaption (owner request)
+
+- **New order:** Rosen p3 (83183, running) → Couzin queue 3 / Qwen M4b (`couzin_launch.sh 3 200 83183`, pid 19346) →
+  hierarchy q1 → Chase E15.
+- **Hierarchy q1.** Its waiter (`bash -c`, formerly pid 78575) watched only for queue scripts and paced jobs. After
+  Rosen p3 it could have won the race against the Qwen launcher, since its idle check runs on a similar timer. It
+  was restarted with the same logic plus `kill -0 19346` (new pid 29725). Its log `scratch/hier_q1.log` has a note.
+- **Chase E15.** Its waiter (`chase_e15_wait.sh`, formerly pid 31524) waits for pids only, with no idle check, and
+  was waiting for the old hierarchy wrapper. It was restarted as `chase_e15_wait.sh 200 83183 19346 29725`, with a
+  note in its log.
+- **Interruptions.** None: both restarted processes were only waiting.
+- **Verified live.** With the exact patterns, the Qwen launcher's busy check sees only Rosen p3's queue and paced
+  job, not the restarted wrappers.
