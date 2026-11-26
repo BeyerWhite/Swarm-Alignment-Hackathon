@@ -1,0 +1,24 @@
+{
+ "time": "2026-11-26 14:55:58",
+ "sha256": {
+  "refine-logs/COUZIN_F_PREREGISTRATION.md": "710f4a4fd588537d05675c358a674d3b2aad08d8770ec571f39f8b5fccd8c532",
+  "refine-logs/COUZIN_FOLLOWUP3_PROPOSAL.md": "13b1399c203e4a7e39c88b4d3fec29f579c90cd93ee573f163a6c69a6a6b255e",
+  "code/couzin_f.py": "1367202fd0a1c622220f9673aee2bd8687112e26cda583760024056d7740d18e",
+  "code/couzin_f0.py": "85d0f12aab64af5c2472d2371f3332d4f88695a78a9bd128332b51e5655948e3",
+  "results/couzin_f0_method.json": "1341ed363e714c27fe763497a3e14662b07ad88c135bb9e4a4b9c25cc08917c5",
+  "results/couzin_f0_retro.json": "37e709d273957d4a58ebc621bf71e5a753d85eef7b11fb1aeff2d80ef8a53cd5",
+  "code/couzin_queue4.sh": "812e779db7f3ce6dcee8b2d48f1d38bef5b64825102a131c7881ab4a0f3b2dd1",
+  "code/couzin_f_cli.sh": "40ca5764937c1e647423c1f7bbf5b7da6e872f2a858b7d729cdf244149626058",
+  "code/couzin_autoresume.sh": "d5c068bf7140f87fb2b340d8bd7d2fef85a3e51539b8853c17b00e89e4c64488",
+  "code/couzin_f_freeze.py": "a14806457c093b0a7cf58a07dd7d25dc466453929163b4c8817d1b3276c44ffd",
+  "code/couzin.py": "d6bdce85fc899de87c54b70a1552171970a71b557e437d81b9abab4db193169a",
+  "code/couzin_kernel.py": "49ac3c374b2c02cb0c1aa82a839529abeaa56f91bf307cd38589860f377201f6",
+  "code/couzin_forecast.py": "5dd74bf6010f4b7a36c5d77dfbdcef3b393dd0261b51a3b1884717a76dc0faf5",
+  "code/couzin_followup.py": "eaf0ed42534700f90018bc3f00c8ff30edc1506cfb7f1f40a6e7949002cae7b8",
+  "code/couzin_eval.py": "1717de167577bfba16a64bce7f54602a2ad4655ee549c2e09c26593573f4859a",
+  "code/couzin_common.sh": "dee40ed8eea6e9b06111a5bdd3eaf044413ce26041420a046e1d4904dc7c91be",
+  "code/couzin_launch.sh": "0d0524e76c7c73bea447cb6c7800e12310f2ecdc1b04d34b4e59897172dc59b1",
+  "code/llm.py": "cde3a1bbf86729cde27c94149eb15047f38b2c640ddff6389ce563babeb1168b",
+  "code/chase_paced.py": "e729d7eb262b03f3ad6ccabfe1c84a9b9e5cb3978f96a95d0e60669d45d08a01"
+ }
+}

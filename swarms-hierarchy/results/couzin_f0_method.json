@@ -1,0 +1,33 @@
+{
+ "time": "2026-11-26 14:48:54",
+ "tables": "unfolded",
+ "tau": 0.55,
+ "use_tau": true,
+ "evidence": {
+  "folded": {
+   "coverage": 0.7435897435897436,
+   "n": 39,
+   "inside": 29,
+   "brier_armmean": 0.02527858266559829
+  },
+  "folded+tau": {
+   "coverage": 0.9230769230769231,
+   "n": 39,
+   "inside": 36,
+   "brier_armmean": 0.02527858266559829
+  },
+  "unfolded": {
+   "coverage": 0.8461538461538461,
+   "n": 39,
+   "inside": 33,
+   "brier_armmean": 0.01647141159188034
+  },
+  "unfolded+tau": {
+   "coverage": 0.9230769230769231,
+   "n": 39,
+   "inside": 36,
+   "brier_armmean": 0.01647141159188034
+  }
+ },
+ "rule": "Rule (pre-registered, COUZIN_F_PREREGISTRATION.md \u00a72): a change is adopted if it moves leave-one-out coverage\ncloser to 0.90 than the frozen method (folded, tau = 0) and does not raise the arm-mean Brier score by more than\n5%. Changes are assessed in order: (1) unfolding, (2) tau on top of the chosen tables."
+}

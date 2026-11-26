@@ -52,10 +52,16 @@ no invalid decisions or nearly none (at most 0.3%).
    - The single nonlinearity index does *not* order these signs. DeepSeek (a = 0.3) and Sonnet (a = 55) both show
      "uninformed help the minority". The full measured kernel, including how stubborn informed agents are, is what
      forecasts the sign.
-3. **A strongly opinionated minority does not dictate in most LLM populations.**
-   - Couzin 2011's premise is a minority that will not move. It failed for Gemma, Haiku and DeepSeek: even a six-fold
-     bonus does not make their informed agents hold out against a unanimous neighbourhood.
-   - Sonnet is the exception (stubborn at ω = 2), and it is the model where uninformed agents empowered the minority.
+3. **A strongly opinionated minority does not dictate in most LLM populations** (corrected 2026-11-26; see the
+   erratum below).
+   - Couzin 2011 needs a minority that will not move and a majority that will follow. That combination was missing
+     in every model tested here:
+     - Haiku and DeepSeek: even a six-fold bonus does not make informed agents hold out against a unanimous
+       neighbourhood.
+     - Gemma-31B: the opposite. Its informed agents hold out at *every* level, even B = 5, so the "weak" majority was
+       as stubborn as the minority and the larger side won.
+   - Sonnet is the closest to the premise (stubborn at ω = 2, following at ω = 0.5), and it is the model where
+     uninformed agents empowered the minority.
 4. **The forecasts beat every null but were overconfident.** By Brier score, the measured-kernel forecast beat the
    independent-agent, linear-voter and N-blind nulls (H8). But only 24 of 33 arms fell inside their 90% intervals.
    The misses are mostly at small N in M3 (the forecast was too optimistic about consensus) and in M5 at N = 40.
@@ -73,9 +79,14 @@ no invalid decisions or nearly none (at most 0.3%).
 | GLM-5.2 | 0.89 | 0.5, 6 (fallback) | neither criterion met |
 | DeepSeek-v4-flash | 0.34 | 0.5, 6 (fallback) | neither criterion met |
 
-No Adaption model reached the registered "strong" criterion: staying at its site at least 90% of the time against a
-unanimous neighbourhood. The ω fallbacks were therefore used throughout, which weakens the strong-against-weak
-contrasts (H4, M4).
+**Erratum (2026-11-26).** The first version of this report said that no Adaption model reached the registered
+"strong" criterion (staying at its site at least 90% of the time against a unanimous neighbourhood). That is wrong for
+Gemma-31B. In the M1 kernel, Gemma's informed agents stay with probability 1.00 and never follow a 4-of-5 majority
+at ω = 0.5, 2 and 6 alike. It met the strong criterion at every level and the weak criterion at none, so the rule's
+fallback (weak 0.5, strong 6) produced two equally stubborn sides. The other five Adaption models never reached the
+strong criterion. Either way the ω fallbacks were used throughout, which weakens the strong-against-weak contrasts
+(H4, M4). For Gemma, M4 compared two stubborn groups of different sizes. Follow-up F3 (amendment M-A5) screens both
+weaker and stronger bonuses to fix this.
 
 **Tests.** Holm correction within families; p values are one-sided.
 
@@ -158,7 +169,7 @@ Values are P(minority wins), with the frozen forecast in brackets; 24 groups eac
 ## 6. Limits
 
 - One primary model (Gemma-31B) for M3, M5, M6 and M7.
-- The ω fallbacks were used for every Adaption model.
+- The ω fallbacks were used for every Adaption model. For Gemma-31B both sides were fully stubborn (erratum, §3).
 - H1 is reported as an estimate under the registered power rule.
 - The "number, not fraction" finding (§2.1) is exploratory: it was not a registered test.
 - The Claude follow-up was run as an addition to the pre-registration (M-A1), not as part of it.

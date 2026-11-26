@@ -211,3 +211,18 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
     hierarchy session's "after E15" order.
   - **Messages.** The Chase session was messaged. The hierarchy session had closed; a note is in its
     `scratch/hier_q1.log`.
+
+## M-A5 (2026-11-26): follow-ups F0–F4
+
+- **Owner decisions.** All of F0–F4; F1 at 60 groups per cell; Claude parts run; the shared cap raised to 500 for
+  everyone (`.secrets/adaption.env`); this study's guard raised to 40 (`COUZIN_BUDGET`).
+- **F0, done offline.** Label-unfolded tables plus τ = 0.55 adopted by the pre-stated rule. Leave-one-out coverage
+  on 39 existing arms went from 29 to 36. Files: `couzin_f0_method.json`, `couzin_f0_retro.json`.
+- **Pre-registration:** `COUZIN_F_PREREGISTRATION.md`, stamp `results/couzin_f_freeze.json`.
+- **New code:** `couzin_f.py`, `couzin_f0.py`, `couzin_queue4.sh`, `couzin_f_cli.sh`, `couzin_autoresume.sh`,
+  `couzin_f_freeze.py`. The frozen main-study files are unchanged.
+- **Erratum found while designing F3.** Gemma-31B's informed agents are completely stubborn at every ω (M1 kernel:
+  stay 1.00, follow 0.00). The final report's statement that no Adaption model reached the strong criterion was
+  wrong for Gemma; corrected in `COUZIN_FINAL_REPORT.md` §2.3 and §3. The F3 screen now also covers weaker levels.
+- **Offline checks.** `DRY=1` runs of both scripts with scripted agents. Bugs fixed before the stamp: the screen
+  rule's level lookup, and resolving the F3 model before naming the forecast file.
