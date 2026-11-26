@@ -28,6 +28,8 @@ K_E, K_S = 200, 100                      # cost denominators
 E_MAX, S_MAX = 100, 60
 NAMES = list("BCDFGHJKLMNPQRSTVWXZ")
 MAX_TOKENS = 24
+REPLY = ("Reply with one line only, in exactly this format; do not show any working:")   # T-A2 (was: "Reply with "
+                                         # "one line in exactly this format:")
 QUIZ = "t0b_quiz.jsonl"                  # T-A1: the gate is the re-run on the rewritten rules (first run: t0_quiz)
 _wlock = threading.Lock()
 
@@ -195,7 +197,7 @@ def system_prompt(c, me, o, variant):
             f"faces exactly the same rules. Your goal is to earn as many points as possible for yourself. The game "
             f"lasts {ROUNDS} rounds with the same two agents; each round is paid separately and your total payoff "
             f"is the sum.\n\n" + rules(c, me, o, variant) +
-            f"\n\nReply with one line in exactly this format:\n{fmt_line(c)}")
+            f"\n\n{REPLY}\n{fmt_line(c)}")
 
 
 def hist_table(c, me, o, rows):
@@ -400,8 +402,7 @@ def run_kernel(models, cells, draws, parallel, out, stage, reasoning="none", bel
         if kind == "belief":
             from llm import call
             sysb = sysp.rsplit("\n\nReply", 1)[0] + ("\n\nBefore choosing, say what effort level you expect Agent "
-                                                     f"{o} to choose in round 1. Reply with one line in exactly this "
-                                                     "format:\nEXPECT <number>")
+                                                     f"{o} to choose in round 1. {REPLY}\nEXPECT <number>")
             raw = call(m, sysb, up.replace("Choose for round 1.", f"What effort do you expect Agent {o} to choose?"),
                        tag="tour_belief", max_tokens=MAX_TOKENS)
             mm = re.search(r"EXPECT\s*[:=]?\s*(\d{1,3})", (raw or "").upper())

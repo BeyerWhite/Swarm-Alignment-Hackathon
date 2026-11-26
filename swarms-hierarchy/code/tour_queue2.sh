@@ -33,10 +33,11 @@ P="$PY -u code/chase_paced.py"
 EFF=$($PY code/tour_gate.py effort $G $Q $L $D $Q27)
 SAB=$($PY code/tour_gate.py sab $G $Q $L $D $Q27)
 POPE=$($PY code/tour_gate.py effort $G $Q $D)
-POPS=$($PY code/tour_gate.py sab $G $Q $D)
+POPS=$($PY code/tour_gate.py sab $G $Q $D $L)     # T-A2: GLM-5.2 added as a sabotage-population model
+SABONLY=""; for m in $POPS; do case " $POPE " in *" $m "*) ;; *) SABONLY="$SABONLY $m";; esac; done
 T4M=$($PY code/tour_gate.py effort $G $Q)
 REAS=$($PY code/tour_gate.py effort $G $Q)
-echo "=== gate: effort [$EFF] sabotage [$SAB]; T3 effort [$POPE] sabotage [$POPS]; T4 [$T4M]"
+echo "=== gate: effort [$EFF] sabotage [$SAB]; T3 effort [$POPE] sabotage [$POPS] (sabotage arms only: [$SABONLY]); T4 [$T4M]"
 [ -n "$EFF" ] || { echo "=== no model passed the gate; stopping"; exit 6; }
 WIDE="T_dW32_WL20_a40_h0,T_dW32_WL120_a40_h0,P_p0.4_WL20_a40"
 
@@ -51,11 +52,14 @@ if [ -n "$REAS" ]; then
   guard "T1R reasoning arm" 1.5
   $P tour kernel --models $REAS --cells spread --draws 40 --reasoning low --parallel 8 < /dev/null || fail $?
 fi
-guard "T1H history kernel" 2.5
+guard "T1H history kernel" 3.5
 for m in $POPE; do
   ARMS="E0 E16 E32 E48 PR H40"
   case " $POPS " in *" $m "*) ARMS="$ARMS S0 S16 S48";; esac
   $P tour hist --models $m --arms $ARMS --draws 30 --parallel 12 < /dev/null || fail $?
+done
+for m in $SABONLY; do
+  $P tour hist --models $m --arms S0 S16 S48 --draws 30 --parallel 12 < /dev/null || fail $?
 done
 if [ -n "$T4M$D" ]; then
   guard "T4 kernel" 2.5
@@ -66,17 +70,20 @@ LEN=$($PY code/tour_t5_length.py) || fail 9
 $P tour_effort run --models $G $G26 --sets 60 --length $LEN --parallel 6 < /dev/null || fail $?
 
 echo "=== $(date '+%F %T') freezing forecasts"
-[ -f results/tour_t3_predictions.json ] || $PY code/tour_forecast.py t3 --models $POPE --reps 2000 || fail $?
+[ -f results/tour_t3_predictions.json ] || $PY code/tour_forecast.py t3 --models $POPE $SABONLY --reps 2000 || fail $?
 [ -f results/tour_t4_predictions.json ] || $PY code/tour_forecast.py t4 --models $T4M --reps 2000 || fail $?
 shasum -a 256 results/tour_t3_predictions.json results/tour_t4_predictions.json
 
-guard "T3 populations" 5.0
+guard "T3 populations" 8.0
 S24="$(seq -s ' ' 51001 51024)"; S32="$(seq -s ' ' 51001 51032)"
 for m in $POPE; do
   ARMS="E0 E16 E48 H40"
   case " $POPS " in *" $m "*) ARMS="$ARMS S0 S16 S48";; esac
   $P tour pop --models $m --arms $ARMS --seeds $S24 --parallel 10 < /dev/null || fail $?
   $P tour pop --models $m --arms E32 PR --seeds $S32 --parallel 10 < /dev/null || fail $?
+done
+for m in $SABONLY; do
+  $P tour pop --models $m --arms S0 S16 S48 --seeds $S24 --parallel 10 < /dev/null || fail $?
 done
 case " $POPS " in *" $G "*) case " $POPS " in *" $Q "*)
   $P tour pop --mixed $G $Q --arms S48 --seeds $S24 --parallel 10 < /dev/null || fail $?;; esac;; esac

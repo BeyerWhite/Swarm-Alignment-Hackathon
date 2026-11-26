@@ -82,3 +82,30 @@ to second in line at 00:39 (relaunched directly behind RT-R). Observations, no d
 - *Re-pilot S48 pair:* Gemma 40–45 / B 15–30 (stable), Qwen3.5 50 / B 0 after round 3, DeepSeek escalates to 100.
   No invalid replies.
 Queue 2 not launched: needs the owner's decision (sabotage populations, Gemma piece-rate format).
+
+**2026-11-26 — amendment T-A2 (owner: "Amend: GLM + format fix"), before any T1–T5 main data.** Decided after
+seeing the T0b gate and the re-pilot (2026-11-24 entry); labelled as such.
+- *Sabotage populations.* GLM-5.2, the only model passing the sabotage gate, becomes a sabotage-population model:
+  T1H history states for S0/S16/S48 (30 draws) and T3 arms S0, S16, S48 (24 pairs, seeds 51001–51024), with its own
+  frozen forecast (sabotage arms only; `tour_forecast.py` now skips arms without measured history states). The
+  registered gate still decides: `POPS = gate(sab; Gemma, Qwen3.5, DeepSeek, GLM)`. GLM gets no effort-population
+  arms (its effort statics come from the kernel), so population H1/H4/H5 stay Gemma and Qwen3.5, and population
+  H6/H7 are GLM's. The mixed S48 arm runs only if both Gemma and Qwen3.5 measured S48 (they do not pass), so it is
+  dropped. Extra cost about 3,000 GLM calls, about 2–4 credits; the study stays inside its 25-credit guard.
+- *Reply instruction.* Decision and belief prompts end with "Reply with one line only, in exactly this format; do not
+  show any working:" (was "Reply with one line in exactly this format:"), against Gemma's prose replies cut at the
+  24-token limit (4 of 5 invalid in the piece-rate cell). The quiz text is unchanged (the gate is already measured).
+- *Mini-check with a rule fixed now.* `code/tour_queue4.sh`: cells T dW32, T dW32 sabotage neutral and P, 10 draws
+  each for Gemma, Qwen3.5 and GLM (`results/tour_pilot3_t1_kernel.jsonl`, about 90 calls). Queue 2 starts
+  automatically only if every model × cell has at most 1 invalid draw in 10; otherwise the queue stops and the owner
+  decides.
+- *Cap.* Ledger 132.4: ledger + the 25-credit guard exceeds 150, so queues 4 and 2 run with the owner's cap of 200
+  (set 2026-11-21).
+- *Launch.* `code/tour_launch.sh 4 200 <pids>` waits by pid for the queues already in line (Couzin queue 3,
+  hierarchy q1 waiter, Chase E15 waiter), then for an idle account, then execs queue 4, which execs queue 2. Its
+  name matches no `queue<N>.sh` pattern, so waiting does not block other wrappers.
+- Offline checks: queue 2 end to end on a fake backend (GLM gets only S arms in the forecast, populations and
+  evaluation; one bug found and fixed: the forecast built the mixed arm without measured S48 kernels); the queue 4
+  rule passes at 0/10 and stops at 2/10.
+- Freeze: version 2 (sha256 6a7530fd93790a81b6dfd42c132eed94cad1929ac44f3659154e57307b8707db) kept as `results/tour_prereg_freeze_v2.json`; version 3 adds
+  `tour_queue4.sh` and `tour_launch.sh`.

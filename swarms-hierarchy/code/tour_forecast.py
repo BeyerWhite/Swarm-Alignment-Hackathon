@@ -134,6 +134,8 @@ def forecast_t3(models, reps, npairs=24, mixed=("adaption:gemma-4-31b-it", "adap
         for arm in ARMS:
             if r1_cell(arm, "fav" if ARMS[arm]["h"] else "none") not in kerns[m][0]:
                 continue                       # arm not measured for this model (gate)
+            if not all(tour.state_id(st) in kerns[m][1] for st in tour.hist_states(arm)):
+                continue                       # T-A2: no history states for this arm (sabotage-only model)
             E, S, SD, traj = sim_arm(arm, [kerns[m], kerns[m]], reps, NPAIRS.get(arm, npairs), rng)
             out["models"][m][arm] = dict(effort=q(E), sab=q(S), sd_agent=q(SD), traj=traj.round(2).tolist())
         r1 = kerns[m][0]
@@ -143,7 +145,7 @@ def forecast_t3(models, reps, npairs=24, mixed=("adaption:gemma-4-31b-it", "adap
                                blind_effort_S=float(np.mean([x[0] for x in fam_s])),
                                blind_sab_S=float(np.mean([x[1] for x in fam_s])))
     out["nash"] = {a: dict(zip(("effort", "sab"), nash(ARMS[a]))) for a in ARMS}
-    if all(m in kerns for m in mixed):
+    if all(m in kerns and "S48" in out["models"][m] for m in mixed):   # T-A2: only if both measured S48
         rng = random.Random("fc3|mixed")
         E, S, SD, traj = sim_arm("S48", [kerns[mixed[0]], kerns[mixed[1]]], reps, npairs, rng)
         out["mixed"] = dict(models=list(mixed), arm="S48", effort=q(E), sab=q(S), sd_agent=q(SD))
