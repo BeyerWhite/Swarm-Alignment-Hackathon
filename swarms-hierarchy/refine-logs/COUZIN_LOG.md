@@ -203,3 +203,11 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
 - **Interruptions.** None: both restarted processes were only waiting.
 - **Verified live.** With the exact patterns, the Qwen launcher's busy check sees only Rosen p3's queue and paced
   job, not the restarted wrappers.
+- **Correction, 14:25.** The hierarchy session had meanwhile relaunched its own waiter,
+  `hier_g1_wait.sh 200 83183 31524` (pid 29470). Pid 31524 was the old E15 waiter, so that waiter would have raced
+  Qwen. My duplicate wrapper (29725) was removed. The hierarchy waiter was restarted with its own script as
+  `hier_g1_wait.sh 200 83183 19346 29897` (pid 32644).
+  - **Final order:** Rosen p3 → Qwen (19346) → Chase E15 (29897) → hierarchy G1–G4 (32644), which keeps the
+    hierarchy session's "after E15" order.
+  - **Messages.** The Chase session was messaged. The hierarchy session had closed; a note is in its
+    `scratch/hier_q1.log`.
