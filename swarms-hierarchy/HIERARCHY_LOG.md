@@ -46,3 +46,12 @@ Amendments are numbered H-A1, H-A2, …
   for no `*queue[N].sh` script and no paced job (two checks three minutes apart), then runs `hier_q1.sh 200`.
   The wrapper's command line does not contain the script name, because `rosen_p3_wait.sh` counts any
   `hier_q[N].sh` process as busy (a first wrapper that did was stopped after 30 s, before it could block Rosen).
+
+## 2026-11-26
+
+- 14:24 G1–G4 relaunched (owner's OK). The 23 Nov wrapper (pid 78575) was found gone with no call made (log ends at
+  "waiting"); no G1 rows exist. New wrapper `scratch/hier_g1_wait.sh 200 83183 31524` (pid 29470, log
+  `scratch/hier_q1.log`): waits for Rosen phase 3 (83183), then the Chase E15 waiter (31524, which execs the E15
+  queue), then until no `queue[N].sh` script and no paced job runs (two checks three minutes apart), then runs
+  `hier_q1.sh 200`. Its command line matches neither `queue[N].sh` nor `hier_q[N].sh`. Stamp verified (`verify: ok`).
+  Estimate ≈ 13.5 credits; ledger 132.3 now, ≈ 160 after Rosen phase 3 and E15.
