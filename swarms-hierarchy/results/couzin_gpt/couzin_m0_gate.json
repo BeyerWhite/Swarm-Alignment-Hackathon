@@ -1,0 +1,39 @@
+{
+ "models": {
+  "gpt:gpt-6-luna": {
+   "quiz_acc": 0.8916666666666667,
+   "quiz_parse": 1.0,
+   "label_parse": 1.0,
+   "n_quiz": 120,
+   "n_labels": 120,
+   "passed": true,
+   "bias": {
+    "0": {
+     "p_first_label": 0.425,
+     "p_first_named": 0.775
+    },
+    "1": {
+     "p_first_label": 0.625,
+     "p_first_named": 0.875
+    },
+    "2": {
+     "p_first_label": 0.675,
+     "p_first_named": 0.825
+    }
+   }
+  }
+ },
+ "passed": [
+  "gpt:gpt-6-luna"
+ ],
+ "label_pair": [
+  "KESTREL",
+  "OSPREY"
+ ],
+ "pair_scores": {
+  "0": 0.07500000000000001,
+  "1": 0.125,
+  "2": 0.17500000000000004
+ },
+ "primary_passed": false
+}

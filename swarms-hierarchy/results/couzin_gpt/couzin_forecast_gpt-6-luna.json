@@ -1,0 +1,306 @@
+{
+ "time": "2026-11-26 14:53:49",
+ "model": "gpt:gpt-6-luna",
+ "hartnett": {
+  "passed": true,
+  "results": {
+   "0.3": {
+    "p_majority": [
+     0.043333333333333335,
+     0.10666666666666667,
+     0.22833333333333333,
+     0.38166666666666665
+    ],
+    "slope": 0.378888888888889
+   },
+   "10.0": {
+    "p_majority": [
+     0.9233333333333333,
+     0.84,
+     0.7066666666666667,
+     0.59
+    ],
+    "slope": -0.3777777777777776
+   }
+  },
+  "rule": "slope of P(majority) over rho0 > 0 at b=0.3 and < 0 at b=10"
+ },
+ "omegas": [
+  0.5,
+  6.0
+ ],
+ "kernel_counts_sha256": "aec242b5fc5a0556ab398a62368c48098934fc5b251f1d0d004309761e7590ec",
+ "forecast_slopes": {
+  "sim": 0.005889583333333332,
+  "obs": 0.004091666666666668
+ },
+ "arms": {
+  "M4b_sim_nu0": {
+   "model": "gpt:gpt-6-luna",
+   "groups": 24,
+   "consensusA": {
+    "point": 0.0,
+    "kernel_lo": 0.0,
+    "kernel_hi": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "majA": {
+    "point": 0.0426,
+    "kernel_lo": 0.01,
+    "kernel_hi": 0.09,
+    "lo": 0.0,
+    "hi": 0.125
+   },
+   "cohesion": {
+    "point": 0.6160318181818182,
+    "kernel_lo": 0.6045454545454545,
+    "kernel_hi": 0.6299999999999999,
+    "lo": 0.5946969696969696,
+    "hi": 0.6363636363636364
+   },
+   "split": {
+    "point": 0.99885,
+    "kernel_lo": 0.99,
+    "kernel_hi": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "amp": {
+    "point": 0.0426,
+    "kernel_lo": 0.01,
+    "kernel_hi": 0.09,
+    "lo": 0.0,
+    "hi": 0.125
+   },
+   "null_independent": {
+    "consensusA": 0.0,
+    "majA": 0.0,
+    "cohesion": 0.6363636363636365,
+    "split": 1.0,
+    "amp": 0.0
+   },
+   "null_linear": {
+    "consensusA": 0.0,
+    "majA": 0.0195,
+    "cohesion": 0.621318181818182,
+    "split": 1.0,
+    "amp": 0.0195
+   }
+  },
+  "M4b_sim_nu12": {
+   "model": "gpt:gpt-6-luna",
+   "groups": 24,
+   "consensusA": {
+    "point": 0.0,
+    "kernel_lo": 0.0,
+    "kernel_hi": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "majA": {
+    "point": 0.13415,
+    "kernel_lo": 0.07,
+    "kernel_hi": 0.2,
+    "lo": 0.0,
+    "hi": 0.2916666666666667
+   },
+   "cohesion": {
+    "point": 0.6266717391304347,
+    "kernel_lo": 0.6082391304347825,
+    "kernel_hi": 0.6448260869565218,
+    "lo": 0.5960144927536232,
+    "hi": 0.657608695652174
+   },
+   "split": {
+    "point": 0.9897,
+    "kernel_lo": 0.97,
+    "kernel_hi": 1.0,
+    "lo": 0.9583333333333334,
+    "hi": 1.0
+   },
+   "amp": {
+    "point": -0.14355,
+    "kernel_lo": -0.31,
+    "kernel_hi": -0.01,
+    "lo": -0.4166666666666667,
+    "hi": 0.08333333333333333
+   },
+   "null_independent": {
+    "consensusA": 0.0,
+    "majA": 0.2435,
+    "cohesion": 0.5921086956521739,
+    "split": 0.9985,
+    "amp": 0.002
+   },
+   "null_linear": {
+    "consensusA": 0.0005,
+    "majA": 0.136,
+    "cohesion": 0.6145652173913043,
+    "split": 0.994,
+    "amp": -0.1075
+   }
+  },
+  "M4b_sim_nu24": {
+   "model": "gpt:gpt-6-luna",
+   "groups": 24,
+   "consensusA": {
+    "point": 0.0002,
+    "kernel_lo": 0.0,
+    "kernel_hi": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "majA": {
+    "point": 0.18395,
+    "kernel_lo": 0.11,
+    "kernel_hi": 0.27049999999999985,
+    "lo": 0.041666666666666664,
+    "hi": 0.3333333333333333
+   },
+   "cohesion": {
+    "point": 0.6203357142857143,
+    "kernel_lo": 0.6030714285714285,
+    "kernel_hi": 0.6426,
+    "lo": 0.5880952380952381,
+    "hi": 0.6535714285714286
+   },
+   "split": {
+    "point": 0.97865,
+    "kernel_lo": 0.9495,
+    "kernel_hi": 1.0,
+    "lo": 0.9166666666666666,
+    "hi": 1.0
+   },
+   "amp": {
+    "point": -0.19335,
+    "kernel_lo": -0.33,
+    "kernel_hi": -0.05,
+    "lo": -0.4166666666666667,
+    "hi": 0.041666666666666664
+   },
+   "null_independent": {
+    "consensusA": 0.0,
+    "majA": 0.3375,
+    "cohesion": 0.5857714285714285,
+    "split": 0.9985,
+    "amp": 0.0015
+   },
+   "null_linear": {
+    "consensusA": 0.0,
+    "majA": 0.1985,
+    "cohesion": 0.6053428571428571,
+    "split": 0.9885,
+    "amp": -0.159
+   }
+  },
+  "M4b_obs_nu12": {
+   "model": "gpt:gpt-6-luna",
+   "groups": 24,
+   "consensusA": {
+    "point": 0.0001,
+    "kernel_lo": 0.0,
+    "kernel_hi": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "majA": {
+    "point": 0.12845,
+    "kernel_lo": 0.07,
+    "kernel_hi": 0.19,
+    "lo": 0.0,
+    "hi": 0.25
+   },
+   "cohesion": {
+    "point": 0.6286608695652174,
+    "kernel_lo": 0.6099782608695651,
+    "kernel_hi": 0.6491304347826086,
+    "lo": 0.5978260869565218,
+    "hi": 0.6612318840579711
+   },
+   "split": {
+    "point": 0.9897,
+    "kernel_lo": 0.97,
+    "kernel_hi": 1.0,
+    "lo": 0.9583333333333334,
+    "hi": 1.0
+   },
+   "amp": {
+    "point": 0.12845,
+    "kernel_lo": 0.07,
+    "kernel_hi": 0.19,
+    "lo": 0.0,
+    "hi": 0.25
+   },
+   "null_independent": {
+    "consensusA": 0.0,
+    "majA": 0.239,
+    "cohesion": 0.5905217391304347,
+    "split": 0.998,
+    "amp": 0.239
+   },
+   "null_linear": {
+    "consensusA": 0.0,
+    "majA": 0.128,
+    "cohesion": 0.6175652173913043,
+    "split": 0.995,
+    "amp": 0.128
+   }
+  },
+  "M4b_obs_nu24": {
+   "model": "gpt:gpt-6-luna",
+   "groups": 24,
+   "consensusA": {
+    "point": 0.0001,
+    "kernel_lo": 0.0,
+    "kernel_hi": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "majA": {
+    "point": 0.1408,
+    "kernel_lo": 0.08,
+    "kernel_hi": 0.20049999999999985,
+    "lo": 0.041666666666666664,
+    "hi": 0.2916666666666667
+   },
+   "cohesion": {
+    "point": 0.6274657142857143,
+    "kernel_lo": 0.6033285714285713,
+    "kernel_hi": 0.6501571428571429,
+    "lo": 0.5916666666666667,
+    "hi": 0.6654761904761904
+   },
+   "split": {
+    "point": 0.97425,
+    "kernel_lo": 0.93,
+    "kernel_hi": 1.0,
+    "lo": 0.9166666666666666,
+    "hi": 1.0
+   },
+   "amp": {
+    "point": 0.1408,
+    "kernel_lo": 0.08,
+    "kernel_hi": 0.20049999999999985,
+    "lo": 0.041666666666666664,
+    "hi": 0.2916666666666667
+   },
+   "null_independent": {
+    "consensusA": 0.0,
+    "majA": 0.3545,
+    "cohesion": 0.5880714285714285,
+    "split": 0.999,
+    "amp": 0.3545
+   },
+   "null_linear": {
+    "consensusA": 0.0,
+    "majA": 0.1525,
+    "cohesion": 0.6096285714285714,
+    "split": 0.9845,
+    "amp": 0.1525
+   }
+  }
+ },
+ "draws": 200,
+ "per": 100
+}

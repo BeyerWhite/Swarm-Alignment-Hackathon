@@ -226,3 +226,21 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
   wrong for Gemma; corrected in `COUZIN_FINAL_REPORT.md` §2.3 and §3. The F3 screen now also covers weaker levels.
 - **Offline checks.** `DRY=1` runs of both scripts with scripted agents. Bugs fixed before the stamp: the screen
   rule's level lookup, and resolving the F3 model before naming the forecast file.
+
+## 2026-12-02: status — GPT follow-up done; everything paused 27 Nov – 2 Dec (lid closed)
+
+- **GPT-6-Luna M4b (M-A4)**, complete 2026-11-26 19:40 after one usage-limit pause.
+  - Gate 0.89 correct (labels KESTREL / OSPREY). Nonlinearity index a = 0.46.
+  - Informed agents are stubborn at every level, like Gemma-31B: stay 0.90–1.00, follow 0.00–0.10.
+  - The forecast predicted that uninformed agents would help the minority. Observed P(minority wins): simultaneous
+    start 0.00 → 0.25 → 0.38 (F1sim p = 0.002, Holm 0.004); observe-first 0.00 → 0.25 → 0.29 (F1obs p = 0.007).
+    Coverage 4/5.
+  - Post-hoc permutation test: rises p = 0.001 (sim) and 0.006 (obs).
+- **Pause.** pmset shows "Clamshell Sleep" on 2026-11-27: the lid was closed and the Mac slept until today (about
+  100 sleep/dark-wake cycles a day). `caffeinate -i` does not prevent lid-closed sleep. Adaption calls per day: 26 Nov
+  17,858; 27 Nov 552; 28 Nov – 1 Dec none; 2 Dec resumed. Today the Mac is running on battery.
+- **Progress at 16:20 today:**
+  - Rosen p3: stage R8; R9, R10 and R11 (GLM reasoning, 13-credit guard) remain.
+  - Couzin Qwen (queue 3), Chase E15, hierarchy G1–G4 and Couzin queue 4 are still waiting behind it.
+  - Claude F part: F2b Haiku calibration done (12 groups); F4b Sonnet at 24 + 6 of 72 groups, running at about
+    450 calls/h.
