@@ -244,3 +244,13 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
   - Couzin Qwen (queue 3), Chase E15, hierarchy G1–G4 and Couzin queue 4 are still waiting behind it.
   - Claude F part: F2b Haiku calibration done (12 groups); F4b Sonnet at 24 + 6 of 72 groups, running at about
     450 calls/h.
+- **Correction to the M-A5 size estimate** (the pre-registration is stamped, so it is corrected here). Queue 4 is
+  about 217,600 Adaption calls, not about 150,000:
+  - F1: 131,400 (365 agents per replicate × 6 rounds × 60 groups);
+  - F3b: 19,000;
+  - F4a: 34,800;
+  - F2a: 21,600;
+  - F3a screen: 7,800;
+  - calibrations: 3,000.
+  At the 45–48 calls/min measured for queue 2 that is about 76–81 h, not about 55 h. The credit estimate (about 15)
+  is unchanged.
