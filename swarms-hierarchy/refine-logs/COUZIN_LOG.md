@@ -254,3 +254,14 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
   - calibrations: 3,000.
   At the 45–48 calls/min measured for queue 2 that is about 76–81 h, not about 55 h. The credit estimate (about 15)
   is unchanged.
+
+## 2026-12-02 22:00: F4b (Sonnet replication) complete
+
+- **Result.** With fresh seeds 101–124 and simultaneous start, P(minority wins) was 0.04 / 0.17 / 0.29 at n_u 0 / 12
+  / 24 (original M-A1 run: 0.04 / 0.17 / 0.33).
+  - The frozen F0 forecast was 0.02 / 0.18 / 0.26; all 3 arms are inside their intervals.
+  - Sign test in the forecast direction: p = 0.017. Final Holm across all F4 tests is computed once F4a is in.
+- **In progress.** F2b (Haiku) groups: 2 of 5 cells done. Rosen p3 is now at R9; the Mac is on AC power and charged.
+- **Order on Adaption (owner, 2026-12-02):** Rosen p3 → Couzin Qwen → Chase E15 → hierarchy → Couzin queue 4 →
+  tournament mini-check + queue 2 (launcher restarted as pid 20823, waiting also for 88551). The tournament queue's
+  scripts refuse caps above 200; its session was told.
