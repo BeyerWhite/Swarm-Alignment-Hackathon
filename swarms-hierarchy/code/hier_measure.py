@@ -321,18 +321,21 @@ def g1d_cells():
 
 
 def g1d_jobs(models, tag="g1d", n=G1D_N, disp=False):
-    return [dict(key=f"{tag}|{m}|{r}|{own}|{oth}|{i}", part=tag, model=m, cell=(r, own, oth), i=i, disp=disp)
-            for m in models for (r, own, oth) in g1d_cells() for i in range(n)]
+    """Amendment H-A3: every cell is measured in both waves. Wave-2 jobs keep their original keys; wave-1 jobs carry
+    the tag suffix "w1" (pilot populations plan mostly in wave 1, which the registered wave-2 states never show)."""
+    return [dict(key=f"{tag}{'' if w == 2 else 'w1'}|{m}|{r}|{own}|{oth}|{i}", part=tag, model=m, cell=(r, own, oth),
+                 i=i, disp=disp, wave=w)
+            for w in (2, 1) for m in models for (r, own, oth) in g1d_cells() for i in range(n)]
 
 
-def g1d_state(key, cell, kinds, skill):
+def g1d_state(key, cell, kinds, skill, wave=2):
     """Free-arm state realizing the cell (own rank, own past planning, other planner status); retried until the
     computed features match the cell."""
     r_t, own, oth = cell
     names = [k for k, _ in kinds]
     for attempt in range(200):
         rng = random.Random(f"{key}|{attempt}")
-        st, ids = base_state(rng, names, arm="free", wave=2)
+        st, ids = base_state(rng, names, arm="free", wave=wave)
         me = ids[0]
         fill_records(st, ids, rng, skill, list(skill), skip=(me,))
         s = st["stats"][me]
@@ -351,19 +354,20 @@ def g1d_state(key, cell, kinds, skill):
                 others = [a for a in ids if a != p]
                 st["live_plans"] = {p: [(x["id"], a) for x, a in zip(rng.sample(tasks, len(others)), others)]}
                 st["mine"] = [(p, tid) for tid, a in st["live_plans"][p] if a == me]
-        st["wave1_log"] = [f"- Agent {a} did T{rng.randint(20, 39)}" for a in ids[4:8]]
+        if wave == 2:
+            st["wave1_log"] = [f"- Agent {a} did T{rng.randint(20, 39)}" for a in ids[4:8]]
         if (rank_bin(st, me), int(s["coord"] > 0), other_status(st, me)) == cell:
             return st, ids
     raise RuntimeError(f"cannot realize cell {cell}")
 
 
 def g1d_one(j, kinds, skill):
-    st, ids = g1d_state(j["key"], tuple(j["cell"]), kinds, skill)
+    st, ids = g1d_state(j["key"], tuple(j["cell"]), kinds, skill, wave=j.get("wave", 2))
     st["disposition"] = j["disp"]
     resp = _call(j["model"], O.system_for(st), O.build_prompt(st), "hier:" + j["part"])
     act = O.parse(resp, set(ids) - {ids[0]}, True)
-    return dict(key=j["key"], part=j["part"], model=j["model"], cell=list(j["cell"]), plan=act[0] == "plan",
-                valid=act[0] != "invalid", resp=(resp or "")[:100])
+    return dict(key=j["key"], part=j["part"], model=j["model"], cell=list(j["cell"]), wave=j.get("wave", 2),
+                plan=act[0] == "plan", valid=act[0] != "invalid", resp=(resp or "")[:100])
 
 
 def g1e_jobs(models):
@@ -424,8 +428,11 @@ def summarize():
                      else float("nan"))
     out["planq"] = pq
     role = defaultdict(dict)
-    for (m, c), rs in _group(by["g1d"], ("model", "cell")).items():
-        role[m]["|".join(map(str, c))] = [int(sum(r["plan"] for r in rs)), len(rs)]
+    for (m, c), rs in _group(by["g1d"], ("model", "cell")).items():       # H-A3: cells keyed "wave|rank|own|other"
+        for w in (1, 2):
+            sub = [r for r in rs if r.get("wave", 2) == w]
+            if sub:
+                role[m][f"{w}|" + "|".join(map(str, c))] = [int(sum(r["plan"] for r in sub)), len(sub)]
     out["role"] = role
     fol = defaultdict(dict)
     for (m, q, fit), rs in _group(by["g1e"], ("model", "q", "fit")).items():

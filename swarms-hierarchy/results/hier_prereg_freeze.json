@@ -1,13 +1,13 @@
 {
- "written": "2026-11-23 18:49:46 EST",
- "amendment": "H-A2 (numeric answer extraction; G0 battery re-scored from logged responses), before any G1 call",
- "supersedes": "638d00bd1db567715dfacd1a39c4175ed7f059c09513bac43132bca8800e9405",
+ "written": "2026-12-03 11:03:24 EST",
+ "amendment": "H-A3 (G1d measured in both waves; simulator role kernel keyed by wave), before the forecast freeze",
+ "supersedes": "04ca6b48331aa321b4925c9bb023ad529ef730c4d6e51a1557d427769801685e",
  "files": {
   "refine-logs/HIERARCHY_PREREGISTRATION.md": "93f2babe4d8337cbe52ef03e35d0151c77f191c2c5b6c31bb20eb896bcee55dc",
   "code/hier_tasks.py": "b98225f148d76ee4bd05f741d603e9c90898b447f42c4f7fc093a204798a8635",
   "code/office.py": "2192e7f3029f7ba7d9be72f034d98bdae07c3c03ccf84e916b060b0b050d6a35",
-  "code/hier_measure.py": "35de2137f80183b7b75b17d97297974260ef1692a425b833c1f452117ac7f1bd",
-  "code/hier_sim.py": "9458d5432d072b7274b3683b087467f82e33872ab797ebfb7cab80f96cb2c037",
+  "code/hier_measure.py": "656b0642c2fca172438b5f0b726016e396126b963f855b0eaf6380679bf08658",
+  "code/hier_sim.py": "1a7dded5b2c3e204acaaa97a29f64c3361ed6b01ce0197629b15d25f296b0334",
   "code/hier_eval.py": "6fb776879ed6c0df6cc36f1047d21dfd715b68ea5d60732f7200ca0beb8f8fac",
   "code/hier_dryrun.py": "6a5557373fdfa0434e0f131731d9348872b1976713e216edf60ea8115ce1603a",
   "code/hier_common.sh": "9f8593dcfb62c14635d5b707e46d7c27cb9eb9f1d294a17a2fb3421d67bebe1e",

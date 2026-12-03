@@ -55,3 +55,25 @@ Amendments are numbered H-A1, H-A2, …
   queue), then until no `queue[N].sh` script and no paced job runs (two checks three minutes apart), then runs
   `hier_q1.sh 200`. Its command line matches neither `queue[N].sh` nor `hier_q[N].sh`. Stamp verified (`verify: ok`).
   Estimate ≈ 13.5 credits; ledger 132.3 now, ≈ 160 after Rosen phase 3 and E15.
+
+## 2026-12-03
+
+- 09:55 G1–G4 started (waiter `scratch/hier_g1_wait.sh`, pid 32644; ledger 158.75). G1a done (960 calls): skill
+  means GLM-5.2 0.58, Qwen3.5-397B 0.52, DeepSeek 0.42, Gemma-26B 0.41, Gemma-31B 0.33, Qwen3.8-27B 0.18; best per
+  kind: remainder DeepSeek 0.90, reverse GLM 0.70, digitsum Qwen3.5-397B 0.50, shift Qwen3.5-397B 0.47. G1b done
+  (1,800): plan quality q (0 = random, 1 = optimal; invalid = 0) Gemma-31B 0.40, Qwen3.8-27B 0.21, Gemma-26B 0.16,
+  GLM 0.16 (53% of its replies start with prose, "Looking at agent accuracy…", so the PLAN line is not first; 0.35
+  on valid plans), Qwen3.5-397B 0.15, DeepSeek 0.09.
+- **Amendment H-A3** (during G1d, before the forecast freeze). G1d's registered states are all wave 2. In the G0
+  pilot, planning happens mostly in wave 1: Gemma-31B plans in 47% of its wave-1 turns and 0% of its wave-2 turns
+  (Qwen3.8-27B 0.40 / 0.25, Gemma-26B 0.70 / 0.42), and in G1d Gemma-31B chose DO in 287 of 288 wave-2 states.
+  A wave-2-only kernel would rank assertiveness wrongly and drive the composition rule and every forecast with it.
+  Fix: every G1d cell is also measured in wave 1 (no first-wave log; 1,728 more calls, also for the G3 re-check);
+  rows carry `wave`; kernel cells are keyed `wave|rank|own|other`; the simulator looks role-taking up by wave;
+  assertiveness = mean plan rate over all 36 cells. Wave-2 rows already written keep their keys and are used.
+  Offline dry run and a summary of the real G1 rows pass; stamp rewritten (previous kept as
+  `hier_prereg_freeze_v2_superseded.json`).
+- 11:03 Queue swap: the waiter (32644) was paused with SIGSTOP so that it stays alive as the placeholder the Couzin
+  queue-4 and tournament launchers wait for (the owner's order keeps them behind this study); `hier_q1.sh` and its
+  G1d job were stopped (at most one unwritten batch of ≤ 49 calls lost) and `hier_q1.sh 200` restarted under a
+  runner that kills 32644 when it exits. Restart-safe: G1a, G1b and 500 G1d rows were skipped.

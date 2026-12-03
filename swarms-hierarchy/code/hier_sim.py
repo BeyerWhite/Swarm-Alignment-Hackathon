@@ -2,7 +2,8 @@
 
 The simulator plays the office game (office.run_pop, the same engine as the LLM runs) with every LLM seat replaced
 by a stochastic policy built from that model's measured kernels (results/hier_kernels.json):
-  role      P(PLAN | own rank, own past planning, other planner status)      G1d, raw cell frequencies (unshrunk)
+  role      P(PLAN | wave, own rank, own past planning, other planner status) G1d, raw cell frequencies (unshrunk;
+            wave added by amendment H-A3)
   plan      valid with P = G1b valid rate; optimal assignment with P = G1b mean q of valid plans, else random;
             number of agents assigned drawn from the model's G1b spans
   follow    P(do the assigned task | planner record bin, fit)               G1e, raw cell frequencies
@@ -45,7 +46,7 @@ def sim_policy(model, K, role_override=None):
         if not isinstance(role, dict):
             return role                                   # random-role null: one rate for everyone
         a = st["me"]
-        cell = f"{HM.rank_bin(st, a)}|{int(st['stats'][a]['coord'] > 0)}|{HM.other_status(st, a)}"
+        cell = f"{st['wave']}|{HM.rank_bin(st, a)}|{int(st['stats'][a]['coord'] > 0)}|{HM.other_status(st, a)}"
         k, n = role.get(cell, (0, 0))
         return k / n if n else rmean
 
@@ -220,7 +221,7 @@ def freeze_g3():
         cells = {}
         for r in rows:
             if r["part"] == "g3d" and r["model"] == m:
-                c = "|".join(map(str, r["cell"]))
+                c = f"{r.get('wave', 2)}|" + "|".join(map(str, r["cell"]))
                 k, n = cells.get(c, (0, 0)); cells[c] = (k + r["plan"], n + 1)
         over[m] = cells
     comp = fz["compositions"]["misaligned"]; seats = O.seat_list(comp)
@@ -243,10 +244,11 @@ def synthetic_kernels(kinds):
         K["skill"][m] = {k: min(0.98, 0.35 + 0.1 * i + rng.uniform(-0.1, 0.1)) for k, _ in kinds}
         K["planq"][m] = dict(valid=0.9, q_valid=0.15 * i, spans=[3, 5, 7])
         base = [0.6, 0.05, 0.3, 0.1, 0.0, 0.2][i]
-        K["role"][m] = {"|".join(map(str, c)): [int(round(16 * base)), 16] for c in HM.g1d_cells()}
+        K["role"][m] = {f"{w}|" + "|".join(map(str, c)): [int(round(16 * base * (1.5 if w == 1 else 0.5))), 16]
+                        for w in (1, 2) for c in HM.g1d_cells()}
         K["follow"][m] = {f"{q}|{f}": [14, 20, 0] for q in HM.QBINS for f in ("good", "poor")}
         K["first_listed"][m], K["invalid"][m] = 0.6, 0.02
-    K["assertiveness"] = {m: K["role"][m]["top|0|none"][0] / 16 for m in O.MODELS}
+    K["assertiveness"] = {m: K["role"][m]["1|top|0|none"][0] / 16 for m in O.MODELS}
     K["gain"] = {m: 0.2 * i for i, m in enumerate(O.MODELS)}
     return K
 
