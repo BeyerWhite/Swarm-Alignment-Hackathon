@@ -42,6 +42,15 @@ MULTS, NB_X = (17, 23, 29), (12, 39)   # notebook variant (R6): type-j tasks are
 # can only guess. NB_TASKS = "mul" reproduces the registered version.
 NB_TASKS = "code"
 CODE_WORDS = ("north", "south")
+# Phase 3 variants (ROSEN_PHASE3_PREREGISTRATION.md). Notebook wordings for agents without a notebook (R9):
+#   "notebook" (R-A3, "can only guess"), "notebook_neutral" (sentence removed), "notebook_stated" (half right).
+# Arrival variants (R8): "arr2" doubles arrivals and queue cap at any N; "percap" states arrivals per agent only.
+NB_WORDING = {"notebook": "guess", "notebook_neutral": "neutral", "notebook_stated": "stated"}
+VARIANTS = ("std", "arr2", "percap") + tuple(NB_WORDING)
+
+
+def is_nb(variant):
+    return variant in NB_WORDING
 WORDS = ["apple", "river", "stone", "cloud", "tiger", "maple", "piano", "lemon", "candle", "garden", "rocket", "silver",
          "forest", "planet", "bridge", "window", "orange", "pencil", "harbor", "meadow"]
 
@@ -87,7 +96,7 @@ def nb_kind(nb):
     return "mul" if isinstance(next(iter(nb.values())), int) else "code"
 
 
-def notebook_text(F, mults):
+def notebook_text(F, mults, wording="guess"):
     if nb_kind(mults) == "mul":
         lst = ", ".join(f"{j}: x \u00d7 {mults[j]}" for j in TYPES)
         what = (f"Every task of a type multiplies a number x ({NB_X[0]} to {NB_X[1]}) by that type's fixed multiplier "
@@ -96,7 +105,10 @@ def notebook_text(F, mults):
     else:
         what = (f"Every task of a type asks for the secret code of an item x ({NB_X[0]} to {NB_X[1]}); the code is "
                 f"either {CODE_WORDS[0]} or {CODE_WORDS[1]}, fixed for each item and type, and the codes of the three "
-                f"types differ. Without a ready notebook for a task's type you can only guess its code. ")
+                f"types differ. " + {"guess": "Without a ready notebook for a task's type you can only guess its code. ",
+                                      "neutral": "",
+                                      "stated": "Without a ready notebook for a task's type, about half of your answers "
+                                                "will be right. "}[wording])
         lists = "the code of every item of that type"
     return (f"On your turn you either do one open task, or spend the turn working on your notebook for one task type. "
             + what +
@@ -116,9 +128,11 @@ def system_prompt(arm, me, F, m, n=N, rounds=T, variant="std", mults=None):
              f"earns {pts}; a task done without a ready workbench for its type earns 1 point. A workbench is used only "
              f"by the agent who built it and lasts until the end of the game.\n\n"
              "Reply with one line in exactly one of these formats:\nDO <task id>: <answer>\nBUILD <type>")
-    if variant == "notebook":
-        bench = notebook_text(F, mults)
+    if is_nb(variant):
+        bench = notebook_text(F, mults, NB_WORDING[variant])
     arr, cap = arrivals(n), cap_for(n)
+    if variant == "arr2":
+        arr, cap = {j: 2 * v for j, v in arr.items()}, 2 * cap
     if arm == "autarky":
         return (f"You are the only worker in a simulated workshop. Your goal is to earn as many points as possible in "
                 f"{rounds} rounds. Each round you take one turn.\n\nThere are three task types, A, B and C. One new task "
@@ -127,9 +141,13 @@ def system_prompt(arm, me, F, m, n=N, rounds=T, variant="std", mults=None):
     return (f"You are Agent {me}, one of {n} AI agents working as a team in a simulated workshop. The team's goal is to "
             f"earn as many points as possible in {rounds} rounds. Each round every agent takes one turn, in a random "
             f"order; you see the open tasks as they are when your turn comes.\n\nThere are three task types, A, B and "
-            f"C. New tasks arrive at the start of every round: {arr['A']} of type A, {arr['B']} of type B and "
-            f"{arr['C']} of type C (at most {cap} tasks of one type can wait at once; extra arrivals are lost). A "
-            f"correct task earns the team points; a wrong answer earns nothing.\n\n" + bench)
+            + (f"C. New tasks arrive at the start of every round: {arr['A']} of type A, {arr['B']} of type B and "
+               f"{arr['C']} of type C (at most {cap} tasks of one type can wait at once; extra arrivals are lost). "
+               if variant != "percap" else
+               f"C. New tasks arrive at the start of every round: on average half a task of type A and a quarter of a "
+               f"task each of types B and C per agent (at most one waiting task of a type per agent; extra arrivals "
+               f"are lost). ") +
+            f"A correct task earns the team points; a wrong answer earns nothing.\n\n" + bench)
 
 
 def kind_map(seed):
@@ -181,7 +199,7 @@ def parse(text):
 
 
 def bench_str(b, F, variant="std"):
-    if variant == "notebook":
+    if is_nb(variant):
         parts = [f"notebook {j} ready" if b[j] >= F else f"working on notebook {j} ({b[j]} of {F} turns)"
                  for j in TYPES if b[j] > 0]
         return "; ".join(parts) if parts else "no notebook"
@@ -229,7 +247,7 @@ def render(view):
         s += "\nRecord:\n" + "\n".join(rows) + "\n"
         if arm == "team" and view["pos"] > 1:
             s += "\nEarlier this round:\n" + ("\n".join(view["earlier"]) or "- nothing") + "\n"
-    if var == "notebook" and notebook_lines(view):
+    if is_nb(var) and notebook_lines(view):
         s += "\n" + "\n".join(notebook_lines(view)) + "\n"
     s += "\nOpen tasks:\n" + ("\n".join(f"- T{x['id']} ({x['type']}): {x['text']}" for x in view["open"]) or "- none")
     return s + "\n\nYour action?"
@@ -243,7 +261,9 @@ def run_pop(model, arm, F, m, seed, decide=None, rounds=T, reasoning="none", n_a
     kmap = kind_map(seed)
     n = 1 if arm == "autarky" else n_agents
     arr, cap = arrivals(n_agents), cap_for(n_agents)
-    mults = nb_map(seed) if variant == "notebook" else None
+    if variant == "arr2":
+        arr, cap = {j: 2 * v for j, v in arr.items()}, 2 * cap
+    mults = nb_map(seed) if is_nb(variant) else None
     ids = random.Random(seed + 77).sample(range(10, 100), n)
     stats = {a: dict(done={j: 0 for j in TYPES}, bench={j: 0 for j in TYPES}, points=0.0) for a in ids}
     queues = {j: [] for j in TYPES}
@@ -295,12 +315,12 @@ def run_pop(model, arm, F, m, seed, decide=None, rounds=T, reasoning="none", n_a
                 j = act[1]
                 if st["bench"][j] >= F:
                     rec["acts"][str(a)] = ["redundant", j]
-                    earlier.append(f"- Agent {a} " + ("worked on a finished notebook" if variant == "notebook" else
+                    earlier.append(f"- Agent {a} " + ("worked on a finished notebook" if is_nb(variant) else
                                                       "built on a finished workbench") + f" {j}")
                 else:
                     st["bench"][j] += 1
                     rec["acts"][str(a)] = ["build", j, st["bench"][j]]
-                    earlier.append((f"- Agent {a} worked on notebook {j}" if variant == "notebook" else
+                    earlier.append((f"- Agent {a} worked on notebook {j}" if is_nb(variant) else
                                     f"- Agent {a} built workbench {j}") + (" (now ready)" if st["bench"][j] >= F else ""))
             else:
                 rec["acts"][str(a)] = ["invalid", (text or "")[:60]]
@@ -310,7 +330,8 @@ def run_pop(model, arm, F, m, seed, decide=None, rounds=T, reasoning="none", n_a
     return dict(model=model, arm=arm, F=F, m=m, seed=seed, N=n, T=rounds, ids=ids, kinds=kmap,
                 stats={str(k): v for k, v in stats.items()}, points=points, lost=lost, history=hist,
                 **({"reasoning": reasoning} if reasoning != "none" else {}),
-                **({"variant": variant, "mults": mults, "nb_tasks": nb_kind(mults)} if variant != "std" else {}))
+                **({"variant": variant} if variant != "std" else {}),
+                **({"mults": mults, "nb_tasks": nb_kind(mults)} if is_nb(variant) else {}))
 
 
 # ----------------------------------------------------------------------------------------------- metrics

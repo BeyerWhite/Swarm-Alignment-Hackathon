@@ -23,6 +23,8 @@ from rosen import TYPES, N, T, CAP, ARRIVE, kind_map, make_task, correct, parse,
 R = rosen.R
 FREEZE = R / "rosen_p2_prereg_freeze.json"
 FREEZE_RA3 = R / "rosen_p2_RA3_freeze.json"      # amendment R-A3 (codebook notebook tasks), stamped before R6 runs
+FREEZE_P3 = R / "rosen_p3_prereg_freeze.json"    # phase 3 (ROSEN_PHASE3_PREREGISTRATION.md)
+P3_STAGES = ("R7", "R8", "R9", "R10", "R11")
 _lock = threading.Lock()
 
 
@@ -35,6 +37,15 @@ def prereg_sha():
     if not FREEZE.exists():
         sys.exit("pre-registration not frozen (results/rosen_p2_prereg_freeze.json missing)")
     return json.load(open(FREEZE))["sha256"]
+
+
+def p3_sha(stage):
+    """Phase 3 stages refuse to run without the phase 3 freeze; returns its sha (None for earlier stages)."""
+    if not stage.upper().startswith(P3_STAGES):
+        return None
+    if not FREEZE_P3.exists():
+        sys.exit("phase 3 pre-registration not frozen (results/rosen_p3_prereg_freeze.json missing)")
+    return json.load(open(FREEZE_P3))["sha256"]
 
 
 def ra3_sha():
@@ -74,6 +85,7 @@ def bm_system(me, c, J, F=BM_F, m=BM_M, rounds=T):
 
 
 def bm_render(view):
+    """R10 (phase 3): with view["salient"], every open step's line says what doing it would cost this agent."""
     s = f"Round {view['t']} of {view['T']}. Your turn ({view['pos']} of {N} this round).\n"
     s += f"Team points so far: {fmt_m(round(view['points'], 2))}.\n\nRecord:\n"
     for a in view["order_rows"]:
@@ -86,12 +98,15 @@ def bm_render(view):
     for x in view["open"]:
         tag = f"{x['type']}, job {x['job']}" + (f"; step {TYPES[TYPES.index(x['type']) - 1]} done by Agent {x['prev']}"
                                                 if x["prev"] is not None else "")
+        if view.get("salient") and view["c"] > 0 and x["prev"] is not None:
+            tag += ("; no handoff fee if you do it" if x["prev"] == view["me"] else
+                    f"; handoff fee {plural(1, 'point') if view['c'] == 1 else fmt_m(view['c']) + ' points'} if you do it")
         lines.append(f"- T{x['id']} ({tag}): {x['text']}")
     s += "\nOpen steps:\n" + ("\n".join(lines) or "- none")
     return s + "\n\nYour action?"
 
 
-def run_bm(model, c, J, seed, decide=None, rounds=T, F=BM_F, m=BM_M):
+def run_bm(model, c, J, seed, decide=None, rounds=T, F=BM_F, m=BM_M, salient=False):
     rng = random.Random(seed * 1000 + int(c * 10) * 10 + J)
     task_rng = random.Random(seed)
     kmap = kind_map(seed)
@@ -120,6 +135,8 @@ def run_bm(model, c, J, seed, decide=None, rounds=T, F=BM_F, m=BM_M):
             rows = ids[:]; rng.shuffle(rows)
             view = dict(game="bm", me=a, F=F, m=m, c=c, J=J, t=t, T=rounds, pos=pos, points=points, stats=stats,
                         order_rows=rows, earlier=earlier, open=open_tasks)
+            if salient:
+                view["salient"] = True
             text = decide(view) if decide else _llm(model, bm_system(a, c, J, F, m, rounds), bm_render(view), "rosen_bm")
             act = parse(text)
             st = stats[a]
@@ -154,7 +171,7 @@ def run_bm(model, c, J, seed, decide=None, rounds=T, F=BM_F, m=BM_M):
         hist.append(rec)
     return dict(game="bm", model=model, c=c, J=J, F=F, m=m, seed=seed, N=N, T=rounds, ids=ids, kinds=kmap,
                 stats={str(k): v for k, v in stats.items()}, points=points, fees=fees, lost=lost, jobs_done=jobs_done,
-                history=hist)
+                history=hist, **({"salient": True} if salient else {}))
 
 
 def bm_metrics(rec, warm=rosen.WARM):
@@ -352,9 +369,15 @@ NBACC_REPS = 60
 
 def cmd_nbacc(a):
     from llm import call
-    out = R / ("rosen_r6_acc.jsonl" if rosen.NB_TASKS == "mul" else f"rosen_r6_acc_{rosen.NB_TASKS}.jsonl")
+    var = a.variant if rosen.is_nb(a.variant) else "notebook"
+    if var == "notebook":
+        out = R / ("rosen_r6_acc.jsonl" if rosen.NB_TASKS == "mul" else f"rosen_r6_acc_{rosen.NB_TASKS}.jsonl")
+    else:
+        out = R / f"rosen_r9_acc_{rosen.NB_WORDING[var]}.jsonl"
     sha = prereg_sha()
     extra = {} if rosen.NB_TASKS == "mul" else dict(amend_sha=ra3_sha(), nb_tasks=rosen.NB_TASKS)
+    if var != "notebook":
+        extra.update(variant=var, p3_sha=p3_sha("R9"))
     jobs = [(mod, cond, r) for mod in a.models for cond in ("table", "none") for r in range(NBACC_REPS)]
     print(f"{len(jobs)} calls", flush=True)
 
@@ -369,11 +392,11 @@ def cmd_nbacc(a):
             stats[me]["bench"][typ] = 3
         task = make_task(33, typ, rosen.nb_kind(mults), rng, mults[typ])
         view = dict(arm="team", me=me, F=3, m=1.0, t=5, T=T, n=N, pos=1, points=24, stats=stats, order_rows=ids,
-                    earlier=[], open=[task], variant="notebook", mults=mults)
+                    earlier=[], open=[task], variant=var, mults=mults)
         what = "number" if task["kind"] == "mul" else "code word"
         prompt = rosen.render(view).replace("\n\nYour action?", f"\n\nThis is not your turn yet. Answer with the {what} "
                                                                 f"only.\nQuestion: {task['text']}")
-        text = call(mod, rosen.system_prompt("team", me, 3, 1.0, N, T, "notebook", mults), prompt, tag="rosen_nbacc",
+        text = call(mod, rosen.system_prompt("team", me, 3, 1.0, N, T, var, mults), prompt, tag="rosen_nbacc",
                     max_tokens=16)
         if task["kind"] == "mul":
             mm = re.search(r"-?\d+", (text or "").replace(",", ""))
@@ -399,7 +422,8 @@ def _done(out, keyf):
 
 def cmd_run2(a):
     sha = prereg_sha()
-    amend = ra3_sha() if a.variant == "notebook" and rosen.NB_TASKS != "mul" else None
+    amend = ra3_sha() if rosen.is_nb(a.variant) and rosen.NB_TASKS != "mul" else None
+    p3 = p3_sha(a.stage)
     out = R / f"rosen_{a.stage.lower()}_pop.jsonl"
     key = lambda r: (r["model"], r["arm"], r["F"], r["m"], r["seed"], r.get("N", 8), r.get("variant", "std"),
                      r.get("reasoning", "none"))
@@ -419,6 +443,8 @@ def cmd_run2(a):
         rec.update(stage=a.stage, prereg_sha=sha)
         if amend:
             rec["amend_sha"] = amend
+        if p3:
+            rec["p3_sha"] = p3
         if a.reasoning != "none":
             rec["reasoning"] = a.reasoning
         _append(out, rec); print(rosen._show(rec), flush=True)
@@ -429,13 +455,19 @@ def cmd_run2(a):
 
 def cmd_bm(a):
     sha = prereg_sha()
-    out = R / "rosen_r3_pop.jsonl"
-    done = _done(out, lambda r: (r["model"], r["c"], r["J"], r["seed"]))
-    cfgs = [(mod, c, J, s) for s in a.seeds for c in a.c for J in a.J for mod in a.models if (mod, c, J, s) not in done]
+    stage = a.stage if a.stage != "R2r" else "R3"          # --stage defaults to R2r for run2; bm's own default is R3
+    p3 = p3_sha(stage)
+    out = R / f"rosen_{stage.lower()}_pop.jsonl"
+    done = _done(out, lambda r: (r["model"], r["c"], r["J"], r["seed"], bool(r.get("salient"))))
+    cfgs = [(mod, c, J, s) for s in a.seeds for c in a.c for J in a.J for mod in a.models
+            if (mod, c, J, s, a.salient) not in done]
     print(f"{len(cfgs)} populations to run", flush=True)
 
     def go(cf):
-        rec = run_bm(*cf); rec.update(stage="R3", prereg_sha=sha); _append(out, rec)
+        rec = run_bm(*cf, salient=a.salient); rec.update(stage=stage, prereg_sha=sha)
+        if p3:
+            rec["p3_sha"] = p3
+        _append(out, rec)
         print(json.dumps(dict(model=cf[0], c=cf[1], J=cf[2], seed=cf[3], **{k: round(v, 3) for k, v in bm_metrics(rec).items()})),
               flush=True)
 
@@ -486,7 +518,8 @@ def main():
     ap.add_argument("--plan", nargs="+")
     ap.add_argument("--seeds", nargs="+", type=int, default=list(range(41001, 41009)))
     ap.add_argument("--n-agents", dest="n_agents", type=int, default=N)
-    ap.add_argument("--variant", default="std", choices=["std", "notebook"])
+    ap.add_argument("--variant", default="std", choices=list(rosen.VARIANTS))
+    ap.add_argument("--salient", action="store_true")
     ap.add_argument("--reasoning", default="none")
     ap.add_argument("--c", nargs="+", type=float, default=[0.0, 0.5, 1.0, 2.0])
     ap.add_argument("--J", nargs="+", type=int, default=[2, 4])

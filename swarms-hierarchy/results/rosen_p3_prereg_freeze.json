@@ -1,0 +1,21 @@
+{
+ "written": "2026-11-21 17:20:49",
+ "note": "Rosen phase 3, before any API call of its stages",
+ "files": {
+  "refine-logs/ROSEN_PHASE3_PREREGISTRATION.md": "4d913fdc6ca5d7e0234d20eefc9e592c1a4c980fad883d9ff0829454ab77c885",
+  "code/rosen.py": "381587a403f18cb7e04245d9ebcd5493e2d72c602e2ffa810a37cd40a11eabd6",
+  "code/rosen_p2.py": "cdb67a0ee702498ce7c64943abc7eae4679125966fb312806843959846f46b97",
+  "code/rosen_p3.py": "f3b26d94b0973cea392daf8459a77a3e23664ee6b84f55e617d1cb92a249c0ed",
+  "code/rosen_eval3.py": "4fe52d059dfc55ff43ee8fb64201a59bc3af8e1dd5b6db79cc8736e45f067f55",
+  "code/rosen_replay.py": "72607ff4e33cee4d4ca04ff14a03c868f704540399071b4023bb1f4e24ff312c",
+  "code/rosen_forecast.py": "fb2de85f69e44922392e16e34cefbaa5d3f1b2b2a0a273e2f61e729531a86aa6",
+  "code/rosen_forecast2.py": "49d8933520d103b5a78e9be162c5ef47f9551e7781d5ba80f7fbff423a0b5d43",
+  "code/rosen_eval2.py": "0fca77f79c5384e9e3316cf1b388fde72fa3c4dac538592ad2f6f3fc1954a921",
+  "code/rosen_eval.py": "06a869c70d2ab5aec534f291521e1379c9ce88fe43680abf016b7720b95a5081",
+  "code/rosen_p3_queue.sh": "79052fc8abf72af63edb732b984121a35ca8c65330a6d5c3af3e11054c9cc05f",
+  "code/rosen_p3_wait.sh": "ca0e84935b50de08cd447e8dac5401c97bd72239089c31f956f7981fe4d8ed8c",
+  "code/llm.py": "0a0e889598f0aa0e831da6d7918707e016c8fca52a0d91a5eb87d6d867a2ddf9",
+  "code/chase_paced.py": "e729d7eb262b03f3ad6ccabfe1c84a9b9e5cb3978f96a95d0e60669d45d08a01"
+ },
+ "sha256": "3362e0c0691175a9bde3fc4c0f6f0d5be3914275be0d7f9400f3e3313534e259"
+}

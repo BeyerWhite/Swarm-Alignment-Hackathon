@@ -174,3 +174,33 @@ sha256 822845b0…) relaunched detached at 16:20 with cap 150, waiting for the E
 R2x 240, R2r 88, R2b 56, R6 battery 360 and populations 40 (all stamped R-A3 a7aaf12d…), R5 96, R4 96, R3 128.
 `rosen_eval2.py --B 2000` → `results/rosen_p2_eval.json`. Spot checks: R6 records all `nb_tasks = code`; N = 16
 prompts state 8/4/4 arrivals; R2r invalids are 595 empty replies of 614. Report: `ROSEN_PHASE2_REPORT.md`.
+
+**2026-11-21 — phase 3 design (proposal only, nothing run).** Offline diagnostic `code/rosen_p3_diag.py` (replay of
+all 720 R2/R2x populations through the engine, every one reproduced exactly; `code/rosen_replay.py`) →
+`results/rosen_p3_diag.json`. The v2 simulator refitted on real phase 1 decisions covers 36 / 32 / 38 of 47 R2x
+means (Gemma / Qwen / GLM) against the frozen v2's 16 / 26 / 15: the gap is where the kernel was measured, not
+the simulator's structure. Proposal `ROSEN_PHASE3_PROPOSAL.md` (on-path kernels K2–K4 vs K1, R7 prospective test;
+R8 team size vs numbers; R9 codebook wording; R10 fee salience; R11 optional GLM reasoning). Awaiting the owner.
+
+**2026-11-21 17:21 — phase 3 approved, built and frozen; not launched.** Owner: "Core plus R11". Pre-registration
+`ROSEN_PHASE3_PREREGISTRATION.md`; stamp `results/rosen_p3_prereg_freeze.json` (sha256 3362e0c0…, 14 files).
+New code: `rosen_p3.py` (K2–K4 probes, fit_onpath, write-once R7 forecasts, R10 quiz), `rosen_eval3.py`,
+`rosen_replay.py`, `rosen_p3_queue.sh`, `rosen_p3_wait.sh`; variants added to `rosen.py` (arr2, percap,
+notebook_neutral, notebook_stated) and `rosen_p2.py` (salient fees, stage-named bm output, phase 3 stamp). Defaults
+checked identical to the frozen phase 2 code (162 scripted populations, notebook, Becker–Murphy, Yang–Borland).
+Offline end-to-end run (scratch/p3_offline.sh, scripted agent): every stage ran; built-in effects recovered (R9
+p = 0.003, R10 p = 0.003, R11 p = 0.017); for the scripted agent K1 was already adequate. The detached launch of
+`rosen_p3_wait.sh 200 28523 29491 29645 29071` was blocked by the session's permission check; waiting for the
+owner.
+
+**2026-11-21 20:53 — phase 3 launched.** At the owner's request ("Allow it, launch it"): `nohup caffeinate -i bash code/rosen_p3_wait.sh 200 28523 29491 29645 29071` (wait script pid 60296), log `scratch/rosen_p3_queue.log`. It waits for RT, Chase E14, tournament q1 and hierarchy G0, then for a free account; freeze stamp re-verified (3362e0c0…).
+
+**2026-11-26 13:20 — R7 forecasts frozen (written by the queue script).** `results/rosen_r7_predictions.json`, stamp 101fc0892c85de8d5a62948b6aeb85bba9697ce1c4b5f30bada83cd9cfb85b1d, file sha256 5b82d3071a9ca57ad18494d1f03245f15b713c67c7d2c80c2514dbf78908e10c.
+
+**2026-12-03 — phase 3 done and reported.** The queue started 2026-11-26 08:30 (after the owner's reorder put Couzin
+queue 2 first), slept with the Mac 27 Nov – 2 Dec, finished 2026-12-03 02:06 with `rosen_eval3.py` →
+`results/rosen_p3_eval.json`. All stages in full, no cap stop; 29.2 credits (ledger 127.0 → 156.3). Populations:
+R7 192, R8 80, R9 72, R10 16, R11 16. Spot checks: invalid rates ≤ 2% except R11 (11.9%: 120 empty replies, 124
+visible deliberation without an action, mostly in early rounds); per-model ledger charges match each stage.
+Results: F2a supported (p = 1.5e-6), F2b not met, F2c null; R8a supported, R8b not; R9 at ceiling (untestable);
+H10a supported, H10b not (DOL fell); H11a supported, H11b not. Report: `ROSEN_PHASE3_REPORT.md`.
