@@ -1,0 +1,29 @@
+{
+ "experiments": [
+  "f2b",
+  "f4b"
+ ],
+ "F4": {
+  "f4b|claude:sonnet|sign_sim": {
+   "p": 0.0167991600419979,
+   "p_holm": 0.0167991600419979
+  }
+ },
+ "F4_claim": {
+  "all_signs_right": true,
+  "significant_after_holm": 1,
+  "tests": 1,
+  "supported": true
+ },
+ "F2": {
+  "f2b|claude:haiku|F1a_reject_fraction": {
+   "p": 0.4999999999999989,
+   "p_holm": 0.4999999999999989
+  }
+ },
+ "F0_out_of_sample_coverage": {
+  "inside": 8,
+  "arms": 8,
+  "rate": 1.0
+ }
+}

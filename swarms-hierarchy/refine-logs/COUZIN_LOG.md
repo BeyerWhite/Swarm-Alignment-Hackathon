@@ -265,3 +265,23 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
 - **Order on Adaption (owner, 2026-12-02):** Rosen p3 → Couzin Qwen → Chase E15 → hierarchy → Couzin queue 4 →
   tournament mini-check + queue 2 (launcher restarted as pid 20823, waiting also for 88551). The tournament queue's
   scripts refuse caps above 200; its session was told.
+
+## 2026-12-03 04:15: Qwen M4b (M-A4) and F2b (Haiku) complete
+
+- **Qwen3.5-397B M4b** (queue 3, `results/couzin_qwen/`), 24 groups per arm, coverage 5/5:
+  - P(minority wins), simultaneous start: 0.00 / 0.21 / 0.25 at n_u 0 / 12 / 24 (forecast 0.09 / 0.25 / 0.30).
+  - Observe-first: 0.29 / 0.29 at n_u 12 / 24 (forecast 0.25 / 0.30).
+  - Uninformed agents help the minority, in the forecast direction, under both protocols: trend p = 0.012 (sim) and
+    0.008 (obs), Holm 0.016 each. The reverse (Couzin) direction is rejected (p 0.99 for both).
+  - H6 analogue (observe-first, minority below one half): 0.29, Wilson upper 0.41, supported.
+- **F2b, Claude Haiku** (`results/couzin_f2b/`), 30 groups per cell, coverage 5/5:
+  - Consensus on the target: (n, N) = (1, 10) 0.73; (4, 10) 1.00; (1, 40) 0.53; (4, 40) 0.73; (2, 20) 0.53.
+  - F1a, primary (reject the pure-fraction model in the direction of number): not supported. The fit gives
+    b_n = 0.62 and b_N = −0.62, so b_n + b_N = 0 (z = 0, p = 0.50). Haiku's consensus tracks the fraction n/N, unlike
+    Gemma's in the main study.
+  - F1b, b_n > 0: p = 0.002. F1c (no size effect): not supported, b_N 90% CI [−0.99, −0.26].
+  - Caveat: the (4, 10) cell is 30/30, a quasi-separated cell; the point estimates stand but the SEs lean on it.
+- **F0 out-of-sample coverage so far:** 8 of 8 arms (F2b and F4b).
+- **Queue now (Adaption):** Rosen p3, Couzin Qwen and Chase E15 are finished; hierarchy G1–G4 is running; then
+  Couzin queue 4 (pid 88551); then the tournament launcher, restarted by its session at cap 500 (amendment T-A3,
+  pid 28137). The Claude CLI part is done (auto-resume finished at 04:11).
