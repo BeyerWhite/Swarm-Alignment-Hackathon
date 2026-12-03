@@ -1078,3 +1078,34 @@ restarted at 14:24 as `scratch/chase_e15_wait.sh 200 83183 19346 29725` (pid 298
 calibration finished before the restart: 1,500 of 1,500 rows parsed (Haiku and GPT-6-Luna, OWN 300 and LOG 450
 each). Nothing has been predicted or looked at: the rule file is written only after the Adaption cells are
 calibrated.
+
+**2026-12-03 09:51 — E15 rule file frozen (written by the queue script, before the first E15 group call).** `results/chase_e15_rule.json`, stamp 0c6dc0d96f352d588e98d3a02b857864e343e4267a2feaa219060b4f33690a19, file sha256 fce838bd7969ec20cedbe717413f4656036facb329f62f3304cce7d2d083dc41. Predictions: gemma-4-31b-it|norm50 Y +0.052 no gain, F +0.105 no gain; gemma-4-26b-a4b-it|norm50 Y +0.184 no gain, F +0.071 no gain; qwen3.5-397b|norm50 Y +0.104 no gain, F +0.046 no gain; gpt-6-luna|norm100 Y +0.131 no gain, F -0.075 no gain; haiku|norm100 Y +0.028 no gain, F -0.039 no gain; qwen3.8-27b|norm100 Y +0.017 no gain, F +0.002 no gain; deepseek-v4-flash|norm100 Y +0.000 no gain, F -0.019 no gain. Tested: {'Y': False, 'F': False}; stage 2 is not run (untestable on this pool).
+
+## 2026-12-03
+
+**E15 ended at its stop rule: untestable on this pool.** The queue started 2026-12-03 08:31, after Rosen phase 3 and
+Couzin queue 3 (ledger 158.40). It calibrated the five Adaption cells (3,750 calls, 0.35 credits, all parsed) and
+froze the rule file at 09:51 (entry above; `results/chase_e15_rule.json` sha256 fce838bd…, calibration rows
+`chase_e15_statecal.jsonl` 82807500…). Both rules predict "no gain" in all seven cells, so neither is tested and, as
+registered, no group was run. No group exists for any E15 cell.
+
+| Cell | LEAD OWN / LOG | Y (gain iff ≥ 0.20) | F (gain iff ≥ +0.15) [90%] | E1 Y (used to choose the pool) |
+|---|---|---|---|---|
+| Gemma-4-31B `norm50` | 0.42 / 0.39 | 0.05 | +0.10 [−0.00, +0.24] | none |
+| Gemma-4-26B `norm50` | 0.52 / 0.37 | 0.18 | +0.07 [−0.04, +0.24] | none |
+| Qwen3.5-397B `norm50` | 0.29 / 0.23 | 0.10 | +0.05 [−0.09, +0.21] | none |
+| GPT-6-Luna `norm100` | 0.66 / 0.59 | 0.13 | −0.08 [−0.24, +0.10] | 0.58 |
+| Claude Haiku `norm100` | 0.92 / 0.92 | 0.03 | −0.04 [−0.23, +0.09] | 0.27 |
+| Qwen3.8-27B `norm100` | 0.95 / 0.96 | 0.02 | +0.00 [−0.14, +0.16] | 0.01 |
+| DeepSeek-V4-Flash `norm100` | 1.00 / 1.00 | 0.00 | −0.02 [−0.11, +0.10] | 0.00 |
+
+- **The pool was chosen on a score that runs higher than the rule's.** E1's constructed records give larger yield
+  scores than records visited by groups. On the 13 known cells E1 Y exceeds calibration Y by 0.1–0.35 in the
+  responsive cells (Gemma-4-31B `comp` 0.58 against 0.24, Qwen3.5-397B `comp` 0.36 against 0.26). The design used
+  E1 Y's ranking and not its level. Haiku (0.27 in E1) was therefore likely to fall below 0.20, and GPT-6-Luna fell
+  furthest (0.58 → 0.13). This is a flaw in the choice of pool, not in the rules.
+- **`norm50` lowers leading overall.** All three models lead less than under `norm100` or `comp` (0.23–0.52), and
+  yield little more to strong partners than to others. The closest cell to either threshold is Gemma-4-26B
+  (Y 0.18).
+- **What it leaves.** Neither rule has been tested on fresh cells. Both are still hypotheses from the post hoc
+  screen. E15 adds seven cells that both rules would call null; none were run as groups.
