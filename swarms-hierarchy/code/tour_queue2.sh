@@ -9,8 +9,13 @@ PY=$MAIN/../.venv/bin/python
 CAP=$1
 fail() { echo "=== STAGE FAILED rc=$1 $(date '+%F %T')"; exit "$1"; }
 ledger() { $PY -c "import json;print(json.load(open('$MAIN/results/adaption_spend_total.json'))['total'])"; }
+STUDY=23        # T-A3: queue-2 spend guard (study guard 25 minus ~1.2 spent in queues 1, 3, 4); ledger delta from START
+START=$(ledger)
 guard() {
   local t; t=$(ledger)
+  if ! $PY -c "import sys; sys.exit(0 if $t - $START + $2 <= $STUDY else 1)"; then
+    echo "=== $(date '+%F %T') STOP before $1: queue-2 spend $($PY -c "print(round($t - $START, 3))") + estimate $2 would exceed $STUDY"; exit 8
+  fi
   if $PY -c "import sys; sys.exit(0 if $t + $2 < $CAP - 1 else 1)"; then
     echo "=== $(date '+%F %T') $1 (ledger $t, estimate $2, cap $CAP)"
   else

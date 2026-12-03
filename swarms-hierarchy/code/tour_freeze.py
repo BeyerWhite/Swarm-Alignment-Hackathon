@@ -1,6 +1,6 @@
 """Hash stamp of the tournament pre-registration and code (write-once), and a check against it.
 Usage: tour_freeze.py stamp | check
-Version 3 (amendment T-A2, 2026-11-26); earlier stamps kept as results/tour_prereg_freeze_v1.json, _v2.json."""
+Version 4 (amendment T-A3, 2026-12-02); earlier stamps kept as results/tour_prereg_freeze_v1.json, _v2, _v3."""
 import hashlib, json, sys, time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]

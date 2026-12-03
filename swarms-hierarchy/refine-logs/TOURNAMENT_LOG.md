@@ -109,3 +109,14 @@ seeing the T0b gate and the re-pilot (2026-11-24 entry); labelled as such.
   rule passes at 0/10 and stops at 2/10.
 - Freeze: version 2 (sha256 6a7530fd93790a81b6dfd42c132eed94cad1929ac44f3659154e57307b8707db) kept as `results/tour_prereg_freeze_v2.json`; version 3 adds
   `tour_queue4.sh` and `tour_launch.sh`.
+
+**2026-12-02 — queue order and amendment T-A3 (cap), before any T1–T5 main data.** The owner put tournament
+queue 2 last on the account, after Couzin queue 4 (~218k calls, ~76–81 h); the Couzin session restarted the waiting
+launcher with Couzin queue 4's launcher pid (88551) added (pid 20823, no call made). The owner raised the shared
+cap to 500 on 2026-11-26 (`.secrets/adaption.env` says 500). At cap 200 queue 2 would stop partway, since the ledger
+is expected near 185–190 when it starts. T-A3: `tour_queue4.sh` accepts caps up to 500 and the launcher runs with
+500; `tour_queue2.sh` adds a study guard so the cap no longer sets the study's budget: before each stage, queue-2
+spend (ledger now − ledger at queue-2 start; one paced job at a time) + the stage estimate must stay ≤ 23 credits
+(the registered 25-credit guard minus about 1.2 spent in queues 1, 3, 4). The guard was tested in isolation (passes
+at 23, stops at −1). Freeze v3 (sha256 2c55c56b42c7d32ab686b3ba6d48d9ab716e381fc5e5a13019b6d31d6c8e5fcb) kept as `results/tour_prereg_freeze_v3.json`; v4 stamped.
+Launcher relaunched as `tour_launch.sh 4 500 83183 19346 29897 32644 88551` (same pids, same place in line).

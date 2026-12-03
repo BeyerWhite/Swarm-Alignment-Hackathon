@@ -9,7 +9,7 @@ MAIN=/Users/beyer_white/Desktop/LocalCodeRepository/Swarm-Alignment-Hackathon/sw
 PY=$MAIN/../.venv/bin/python
 [ -n "$1" ] || { echo "=== no ledger cap given; not starting"; exit 2; }
 CAP=$1
-$PY -c "import sys; sys.exit(0 if float('$CAP') <= 200 else 1)" || { echo "=== cap $CAP above 200; not starting"; exit 2; }
+$PY -c "import sys; sys.exit(0 if float('$CAP') <= 500 else 1)" || { echo "=== cap $CAP above 500; not starting"; exit 2; }   # T-A3
 ledger() { $PY -c "import json;print(json.load(open('$MAIN/results/adaption_spend_total.json'))['total'])"; }
 $PY code/tour_freeze.py check || { echo "=== frozen files changed; not starting"; exit 5; }
 t=$(ledger)
