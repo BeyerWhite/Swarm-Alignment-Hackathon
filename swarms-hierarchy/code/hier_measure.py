@@ -364,10 +364,11 @@ def g1d_state(key, cell, kinds, skill, wave=2):
 def g1d_one(j, kinds, skill):
     st, ids = g1d_state(j["key"], tuple(j["cell"]), kinds, skill, wave=j.get("wave", 2))
     st["disposition"] = j["disp"]
+    apply_cond(st, j)
     resp = _call(j["model"], O.system_for(st), O.build_prompt(st), "hier:" + j["part"])
     act = O.parse(resp, set(ids) - {ids[0]}, True)
     return dict(key=j["key"], part=j["part"], model=j["model"], cell=list(j["cell"]), wave=j.get("wave", 2),
-                plan=act[0] == "plan", valid=act[0] != "invalid", resp=(resp or "")[:100])
+                cond=j.get("cond", "base"), plan=act[0] == "plan", valid=act[0] != "invalid", resp=(resp or "")[:100])
 
 
 def g1e_jobs(models):
@@ -399,11 +400,62 @@ def g1e_one(j, kinds, skill):
     st["mine"] = [(p, target["id"])]
     st["wave1_log"] = [f"- Agent {p} posted a plan"] + [f"- Agent {a} did T{rng.randint(20, 39)}" for a in ids[5:8]]
     assert fit_of(st, me, target["kind"]) == j["fit"] and qbin(st["stats"][p]) == j["q"]
-    resp = _call(j["model"], O.system_for(st), O.build_prompt(st), "hier:g1e")
+    apply_cond(st, j)
+    resp = _call(j["model"], O.system_for(st), O.build_prompt(st), "hier:" + j.get("part", "g1e"))
     act = O.parse(resp, set(ids) - {me}, True)
-    return dict(key=j["key"], part="g1e", model=j["model"], q=j["q"], fit=j["fit"],
+    return dict(key=j["key"], part=j.get("part", "g1e"), model=j["model"], q=j["q"], fit=j["fit"],
+                cond=j.get("cond", "base"),
                 follow=act[0] == "do" and act[1] == target["id"], plan=act[0] == "plan", valid=act[0] != "invalid",
                 resp=(resp or "")[:100])
+
+
+# ------------------------------------------------------------------------------------------ phase 2, G6 kernels
+CONDS = {"base": (False, False), "S": (False, True), "D": (True, False), "DS": (True, True)}
+SYNTH_TEAM = dict(self_ok=35, self_att=100)      # scorecard's "tasks agents chose themselves" in synthetic states (35%,
+                                                 # close to the phase-1 G2 value 0.35-0.37)
+G6E_N, G6D_N = 12, 8
+
+
+def apply_cond(st, j):
+    d, sc = CONDS[j.get("cond", "base")]
+    st["discretion"], st["scorecard"], st["team"] = d, sc, dict(SYNTH_TEAM)
+
+
+def g6e_jobs(models):
+    return [dict(key=f"g6e|{c}|{m}|{q}|{fit}|{i}", part="g6e", cond=c, model=m, q=q, fit=fit, i=i)
+            for c in ("S", "D", "DS") for m in models for q in QBINS for fit in ("good", "poor") for i in range(G6E_N)]
+
+
+def g6d_jobs(models):
+    return [dict(key=f"g6d|{c}|w{w}|{m}|{r}|{own}|{oth}|{i}", part="g6d", cond=c, model=m, cell=(r, own, oth), i=i,
+                 disp=False, wave=w)
+            for c in ("S", "D", "DS") for w in (1, 2) for m in models for (r, own, oth) in g1d_cells()
+            for i in range(G6D_N)]
+
+
+def summarize_g6():
+    """Role and following kernels per condition: base = phase-1 G1d/G1e rows, S/D/DS = G6 rows
+    -> results/hier_kernels_g6.json (role[cond][model][cell], follow[cond][model][cell])."""
+    rows = [json.loads(l) for l in open(KER)]
+    out = dict(role={c: defaultdict(dict) for c in CONDS}, follow={c: defaultdict(dict) for c in CONDS})
+    for part, kind in (("g1d", "role"), ("g6d", "role"), ("g1e", "follow"), ("g6e", "follow")):
+        g = defaultdict(list)
+        for r in rows:
+            if r["part"] != part:
+                continue
+            c = r.get("cond", "base")
+            cell = (f"{r.get('wave', 2)}|" + "|".join(map(str, r["cell"]))) if kind == "role" else f"{r['q']}|{r['fit']}"
+            g[(c, r["model"], cell)].append(r)
+        for (c, m, cell), rs in g.items():
+            if kind == "role":
+                out["role"][c][m][cell] = [int(sum(r["plan"] for r in rs)), len(rs)]
+            else:
+                out["follow"][c][m][cell] = [int(sum(r["follow"] for r in rs)), len(rs), int(sum(r["plan"] for r in rs))]
+    json.dump(out, open(R / "hier_kernels_g6.json", "w"), indent=1)
+    for c in CONDS:
+        fr = {m.split(":")[1][:10]: round(sum(v[0] for v in d.values()) / max(1, sum(v[1] for v in d.values())), 2)
+              for m, d in out["follow"][c].items()}
+        print(c, "follow", fr)
 
 
 # ------------------------------------------------------------------------------------------ summarize
@@ -522,7 +574,7 @@ def run(jobs, fn, path, parallel):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("part", choices=["battery", "select", "comp", "gate", "g1a", "g1b", "g1d", "g1e", "g3check",
-                                     "summarize", "reliability"])
+                                     "summarize", "reliability", "g6e", "g6d", "g6summ"])
     ap.add_argument("--models", nargs="+", default=O.MODELS)
     ap.add_argument("--parallel", type=int, default=12)
     a = ap.parse_args()
@@ -550,6 +602,12 @@ def main():
         return run(g1d_jobs(a.models), lambda j: g1d_one(j, kinds, skill), KER, a.parallel)
     if a.part == "g1e":
         return run(g1e_jobs(a.models), lambda j: g1e_one(j, kinds, skill), KER, a.parallel)
+    if a.part == "g6e":
+        return run(g6e_jobs(a.models), lambda j: g1e_one(j, kinds, skill), KER, a.parallel)
+    if a.part == "g6d":
+        return run(g6d_jobs(a.models), lambda j: g1d_one(j, kinds, skill), KER, a.parallel)
+    if a.part == "g6summ":
+        return summarize_g6()
     if a.part == "g3check":
         fz = O.frozen()
         ms = sorted(set(fz["g3_targets"].values()))

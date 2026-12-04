@@ -108,3 +108,13 @@ The Garicano help-desk game (G5) was left to be decided after this report. Phase
 2. **A market-discipline test** (new): the same office game, but workers are told they may decline assignments
    that do not fit their record, or see each planner's outcome record more prominently. If following then tracks
    plan quality, does the efficient assignment come back? This tests directly the mechanism Rosen needs.
+
+## Addendum (2026-12-04, post hoc, while building phase 2)
+
+**LLM plans are worse than random in the game itself.** Each phase-1 plan was re-scored against the tasks open
+when it was posted and the followers' in-game accuracy (task kinds rebuilt exactly from each seed and its claims;
+33,657 of 33,676 logged answers re-score identically). On the G1b scale (0 = random assignment, 1 = optimal):
+Gemma-26B −0.09, Gemma-31B −0.07, Qwen3.5-397B −0.17, DeepSeek −0.06, GLM-5.2 +0.03, Qwen3.8-27B −0.10. Offline, on
+synthetic records, the same models scored +0.09 to +0.40. So the loss is not only that the wrong models plan: in
+the game, LLM planners systematically put agents on their weaker kinds. With these in-game numbers the simulator
+reproduces phase 1 closely (misaligned 1.40 forecast vs 1.28 observed; aligned 2.63 vs 2.34; in-sample).

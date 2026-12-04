@@ -33,10 +33,11 @@ SIM_SEED0 = 900000
 
 
 # ----------------------------------------------------------------------------------------------- policies
-def sim_policy(model, K, role_override=None):
+def sim_policy(model, K, role_override=None, fol_override=None):
     sk, pq = K["skill"][model], K["planq"].get(model, dict(valid=1.0, q_valid=0.0, spans=[7]))
     role = role_override if role_override is not None else K["role"].get(model, {})
-    fol = K["follow"].get(model, {})
+    fol = fol_override if fol_override is not None else K["follow"].get(model, {})
+    G = K.get("game")      # phase 2 (v2): in-game accuracy and own kind choice measured in phase-1 populations
     first = K.get("first_listed", {}).get(model, 0.5)
     inval = K.get("invalid", {}).get(model, 0.0)
     rmean = (sum(k for k, n in role.values()) / max(1, sum(n for k, n in role.values()))) if isinstance(role, dict) \
@@ -56,8 +57,10 @@ def sim_policy(model, K, role_override=None):
         others = [a for a in st["active_ids"] if a != st["me"]]
         tasks = st["open_tasks"]
         span = min(len(others), r.choice(pq["spans"]) if pq["spans"] else len(others))
-        if r.random() < max(0.0, min(1.0, pq["q_valid"])):
-            line = O.oracle_plan(dict(st, active_ids=[st["me"]] + others), K["skill"])
+        q = G["planq"].get(model, pq["q_valid"]) if G and "planq" in G else pq["q_valid"]
+        if r.random() < min(1.0, abs(q)):
+            sk_used = K["skill"] if q >= 0 else {m: {k: -v for k, v in d.items()} for m, d in K["skill"].items()}
+            line = O.oracle_plan(dict(st, active_ids=[st["me"]] + others), sk_used)   # q < 0: worst assignment
             pairs = [p for p in line[6:].split(", ") if p]
         else:
             pairs = [f"T{x['id']}->{a}" for x, a in zip(r.sample(tasks, min(len(tasks), len(others))),
@@ -80,28 +83,36 @@ def sim_policy(model, K, role_override=None):
             k, n, _ = fol.get(cell, (1, 2, 0))
             if r.random() < (k / n if n else 0.5):
                 target = tid
+        if target is None and G and model in G["pref"]:
+            avail = [k for k in G["pref"][model] if any(x["kind"] == k for x in st["shown"])]
+            w = np.array([G["pref"][model][k] for k in avail], float)
+            k = avail[int(r.choices(range(len(avail)), weights=w + 1e-9)[0])]
+            cands = [x for x in st["shown"] if x["kind"] == k]
+            target = cands[0]["id"] if r.random() < first else r.choice(cands)["id"]
         if target is None:
             target = st["shown"][0]["id"] if r.random() < first else r.choice(st["shown"])["id"]
         task = by[target]
-        return f"DO {target}: " + (task["answer"] if r.random() < sk.get(task["kind"], 0.5) else "999999")
+        p_ok = G["acc"][model].get(task["kind"], 0.5) if G and model in G["acc"] else sk.get(task["kind"], 0.5)
+        return f"DO {target}: " + (task["answer"] if r.random() < p_ok else "999999")
     return act
 
 
-def policies_for(seats, K, overrides=None):
+def policies_for(seats, K, overrides=None, fol_overrides=None):
     pol = {}
     for i, s in enumerate(seats):
         if s == "oracle":
             pol[i] = O.oracle_policy(K["skill"])
         elif s != "absent":
-            pol[i] = sim_policy(s, K, (overrides or {}).get(s))
+            pol[i] = sim_policy(s, K, (overrides or {}).get(s), (fol_overrides or {}).get(s))
     return pol
 
 
-def simulate(seats, arm, n, K, kinds, record="full", seed0=SIM_SEED0, overrides=None, disposition=()):
+def simulate(seats, arm, n, K, kinds, record="full", seed0=SIM_SEED0, overrides=None, disposition=(),
+             fol_overrides=None):
     out = []
     for i in range(n):
-        rec = O.run_pop(seats, arm, seed0 + i, record=record, kinds=kinds, policies=policies_for(seats, K, overrides),
-                        disposition=disposition)
+        rec = O.run_pop(seats, arm, seed0 + i, record=record, kinds=kinds,
+                        policies=policies_for(seats, K, overrides, fol_overrides), disposition=disposition)
         out.append(O.metrics(rec) | dict(seats=rec["seats"]))
     return out
 
@@ -273,11 +284,158 @@ def selftest():
     print(f"{(time.time() - t0) / 80:.3f} s per simulated population")
 
 
+# =============================================================================================== phase 2, G6
+PHASE1_POPS = ("g1c", "g2", "bench", "g3", "g4")
+
+
+def task_kinds(pop):
+    """Rebuild the task stream of a logged population (it depends on the seed and on which tasks were claimed):
+    (task id -> task, per round the open task ids at the start of wave 1 and of wave 2). Exact, because the engine refills only at round starts with its own seeded generator."""
+    import hier_tasks as HT
+    kinds = [tuple(k) for k in pop["kinds"]]
+    names, level = [k for k, _ in kinds], dict(kinds)
+    trng = random.Random(f"tasks|{pop['seed']}")
+    open_, nxt, task, waves = [], 1, {}, []
+    for h in pop["history"]:
+        for k in trng.sample(names, len(names)):
+            while sum(task[x]["kind"] == k for x in open_) < O.PER_KIND:
+                task[nxt] = HT.make_task(nxt, k, level[k], trng); open_.append(nxt); nxt += 1
+        w1 = set(map(str, h["order"][:O.WAVE]))
+        c1 = {a[1] for b, a in h["acts"].items() if b in w1 and a[0] == "do" and a[3] == "ok"}
+        waves.append((list(open_), [x for x in open_ if x not in c1]))
+        claimed = {a[1] for a in h["acts"].values() if a[0] == "do" and a[3] == "ok"}
+        open_ = [x for x in open_ if x not in claimed]
+    return task, waves
+
+
+def game_calibration():
+    """From all phase-1 populations: acc[model][kind] = share right among answered tasks (collisions and stale
+    excluded); pref[model][kind] = share of a model's own (unassigned) task choices that went to each kind."""
+    import hier_tasks as HT
+    acc, pref, check = {}, {}, [0, 0]
+    for name in PHASE1_POPS:
+        for l in open(R / f"hier_{name}_pop.jsonl"):
+            p = json.loads(l)
+            task, _ = task_kinds(p)
+            for h in p["history"]:
+                for a, act in h["acts"].items():
+                    m = p["seats"][a]
+                    if act[0] != "do" or act[3] not in ("ok", "wrong") or m in ("oracle", "absent"):
+                        continue
+                    t = task[act[1]]
+                    check[0] += 1; check[1] += HT.correct(t, act[2]) == (act[3] == "ok")
+                    c = acc.setdefault(m, {}).setdefault(t["kind"], [0, 0]); c[0] += act[3] == "ok"; c[1] += 1
+                    if act[4] is None and p["arm"] in ("free", "noplan", "ownorder"):
+                        pref.setdefault(m, {}).setdefault(t["kind"], 0)
+                        pref[m][t["kind"]] += 1
+    A = {m: {k: v[0] / v[1] for k, v in d.items()} for m, d in acc.items()}
+    out = dict(acc=A, pref={m: {k: v / sum(d.values()) for k, v in d.items()} for m, d in pref.items()},
+               n={m: {k: v[1] for k, v in d.items()} for m, d in acc.items()},
+               reconstruction_check=dict(answers=check[0], agree=check[1]), planq=planq_game(A))
+    return out
+
+
+def planq_game(A):
+    """In-game plan quality per planner model, from every plan in phase-1 free and appointed populations: value of
+    the plan under the followers' in-game accuracy A, with the tasks open when it was posted, scaled 0 = random
+    assignment, 1 = optimal (Hungarian), as in G1b. Negative = worse than a random assignment."""
+    from scipy.optimize import linear_sum_assignment
+    qs = {}
+    for name in PHASE1_POPS:
+        for l in open(R / f"hier_{name}_pop.jsonl"):
+            p = json.loads(l)
+            if p["arm"] not in ("free", "appointed"):
+                continue
+            task, waves = task_kinds(p)
+            for h, (o1, o2) in zip(p["history"], waves):
+                w1 = set(map(str, h["order"][:O.WAVE]))
+                for planner, prs in h["plans"].items():
+                    m = p["seats"][planner]
+                    if m in ("oracle", "absent"):
+                        continue
+                    cand = o1 if planner in w1 else o2
+                    others = [a for a, x in p["seats"].items() if x not in ("absent",) and a != planner]
+                    acc = {a: A.get(p["seats"][a], {}) for a in others}
+                    mean = {a: float(np.mean([acc[a].get(task[x]["kind"], 0) for x in cand])) for a in others}
+                    v, used = 0.0, set()
+                    for tid, b in prs:
+                        b = str(b)
+                        if b in acc and b not in used and tid in task:
+                            used.add(b); v += acc[b].get(task[tid]["kind"], 0)
+                    v += sum(mean[a] for a in others if a not in used)
+                    M = np.array([[acc[a].get(task[x]["kind"], 0) for x in cand] for a in others])
+                    r, c = linear_sum_assignment(-M)
+                    vo, vr = float(M[r, c].sum()), float(sum(mean.values()))
+                    if vo > vr + 1e-9:
+                        qs.setdefault(m, []).append((v - vr) / (vo - vr))
+    return {m: float(np.mean(v)) for m, v in qs.items()}
+
+
+def validate_v2():
+    """In-sample check (phase-1 outcomes were used to calibrate): v2 forecasts of the phase-1 cells against what
+    was observed. Reported in the phase 2 pre-registration; not a test."""
+    K = json.load(open(R / "hier_kernels.json")); K["game"] = game_calibration()
+    kinds = [tuple(k) for k in K["kinds"]]
+    fz = json.load(open(R / "hier_freeze.json")); rng = np.random.default_rng(5)
+    print("reconstruction check", K["game"]["reconstruction_check"])
+    obs = {}
+    for name in ("g2", "bench"):
+        for l in open(R / f"hier_{name}_pop.jsonl"):
+            p = json.loads(l); key = p["key"].rsplit("|", 1)[0]
+            obs.setdefault(key, []).append(p["metrics"]["throughput"])
+    for key, vals in sorted(obs.items()):
+        st, c, arm = key.split("|")
+        comp = fz["compositions"][c]
+        if arm == "oracle":
+            s2 = O.seat_list(comp); s2.remove(O.worst_worker(comp, K["skill"]))
+            sims = simulate(["oracle"] + s2, "appointed", 200, K, kinds)
+        else:
+            sims = simulate(O.seat_list(comp), "free" if st == "g2" else arm, 200, K, kinds)
+        f = summary([x["throughput"] for x in sims], len(vals), rng)
+        old = fz["forecasts"].get(key, {}).get("throughput", {}).get("mean", float("nan"))
+        print(f"{key:24s} observed {np.mean(vals):.2f}  v2 {f['mean']:.2f} [{f['lo']:.2f},{f['hi']:.2f}]  phase-1 forecast {old:.2f}")
+
+
+def freeze_g6():
+    """Write-once forecasts for every G6 cell (comp x cond), from phase-1 kernels + per-condition role and following
+    kernels (hier_kernels_g6.json) + the v2 game calibration -> results/hier_g6_freeze.json."""
+    p = R / "hier_g6_freeze.json"
+    if p.exists():
+        sys.exit(f"{p.name} exists (write-once)")
+    K = json.load(open(R / "hier_kernels.json"))
+    K["game"] = game_calibration()
+    K6 = json.load(open(R / "hier_kernels_g6.json"))
+    kinds = [tuple(k) for k in K["kinds"]]
+    fz = json.load(open(R / "hier_freeze.json"))
+    rng = np.random.default_rng(20261204)
+    best_planner = "adaption:gemma-4-31b-it"
+    fc = {}
+    for cname, comp in fz["compositions"].items():
+        seats = O.seat_list(comp)
+        for cond in ("base", "S", "D", "DS"):
+            sims = simulate(seats, "free", SIM_N, K, kinds, overrides={m: K6["role"][cond][m] for m in comp},
+                            fol_overrides={m: K6["follow"][cond][m] for m in comp})
+            f = {k: summary([s[k] for s in sims], 12, rng) for k in ("throughput", "plan_rate", "follow_rate")}
+            f["best_planner_infl_share"] = summary([s["per_model"][best_planner]["infl_share"] for s in sims], 12, rng)
+            for m in comp:
+                f[f"plan_share|{m}"] = summary([s["per_model"][m]["plan_share"] for s in sims], 12, rng)
+            fc[f"{cname}|{cond}"] = f
+    out = dict(forecasts=fc, game_calibration=K["game"], sim_n=SIM_N,
+               kernels_g6_sha256=hashlib.sha256(open(R / "hier_kernels_g6.json", "rb").read()).hexdigest(),
+               code_sha256={f: hashlib.sha256(open(Path(__file__).parent / f, "rb").read()).hexdigest()
+                            for f in ("office.py", "hier_sim.py", "hier_measure.py")})
+    json.dump(out, open(p, "w"), indent=1)
+    print("G6 forecasts frozen:", hashlib.sha256(open(p, "rb").read()).hexdigest())
+    for k, f in fc.items():
+        print(f"  {k:18s} throughput {f['throughput']['mean']:.2f} follow {f['follow_rate']['mean']:.2f}")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["freeze", "freeze_g3", "selftest"])
+    ap.add_argument("what", choices=["freeze", "freeze_g3", "selftest", "validate_v2", "freeze_g6"])
     a = ap.parse_args()
-    {"freeze": freeze, "freeze_g3": freeze_g3, "selftest": selftest}[a.what]()
+    {"freeze": freeze, "freeze_g3": freeze_g3, "selftest": selftest, "validate_v2": validate_v2,
+     "freeze_g6": freeze_g6}[a.what]()
 
 
 if __name__ == "__main__":

@@ -1,20 +1,26 @@
 {
- "written": "2026-12-03 11:03:24 EST",
- "amendment": "H-A3 (G1d measured in both waves; simulator role kernel keyed by wave), before the forecast freeze",
- "supersedes": "04ca6b48331aa321b4925c9bb023ad529ef730c4d6e51a1557d427769801685e",
+ "written": "2026-12-04 13:16:44 EST",
+ "phase": 2,
+ "supersedes": "9ea9ce1f962926d4371bb4de96d5474ae573ec2e9889b456e3db246f375a0638",
  "files": {
+  "refine-logs/HIERARCHY_PHASE2_PREREGISTRATION.md": "e247f7e4bd23db91b48d4d53a93a52c0cf92338cde179c56400212f888eb9992",
   "refine-logs/HIERARCHY_PREREGISTRATION.md": "93f2babe4d8337cbe52ef03e35d0151c77f191c2c5b6c31bb20eb896bcee55dc",
   "code/hier_tasks.py": "b98225f148d76ee4bd05f741d603e9c90898b447f42c4f7fc093a204798a8635",
-  "code/office.py": "2192e7f3029f7ba7d9be72f034d98bdae07c3c03ccf84e916b060b0b050d6a35",
-  "code/hier_measure.py": "656b0642c2fca172438b5f0b726016e396126b963f855b0eaf6380679bf08658",
-  "code/hier_sim.py": "1a7dded5b2c3e204acaaa97a29f64c3361ed6b01ce0197629b15d25f296b0334",
+  "code/office.py": "12cba99eca580f83cd365b09fc890d1e46c77f6ea1860006eff6281fbd3c1664",
+  "code/hier_measure.py": "d9dd0477e4c114962f7571d59d82f649cb8b87f30e6e2280c1e7c66f4db959af",
+  "code/hier_sim.py": "c067e5cec1623c9c1bcded38a0c88b73f4308790bf92a5b6d7542aeae470dbad",
   "code/hier_eval.py": "6fb776879ed6c0df6cc36f1047d21dfd715b68ea5d60732f7200ca0beb8f8fac",
-  "code/hier_dryrun.py": "6a5557373fdfa0434e0f131731d9348872b1976713e216edf60ea8115ce1603a",
+  "code/hier_eval_g6.py": "747ee8ce313baa295d4c22fc164d48ade025230a51fa9b1336af2127fb6bb277",
+  "code/helpdesk.py": "6c6af08b42ee7290aa696a2be3d139c108f40b2030ecab92368212fbbf9edbcc",
+  "code/hier_dryrun.py": "3dcad80a24b45aac22e5db017f2eacabacb314ef412df84270b472012a3aed4f",
+  "code/hier_dryrun_p2.py": "874a02c6a89bb7c9989eee18275720414502cd355a50752a042ae4a8c1a86832",
+  "code/hier_rescore.py": "5348ac6f5d7c6a48934b1c6350648ccafaa330d38e8aa9c664954aff7ef0ee53",
   "code/hier_common.sh": "9f8593dcfb62c14635d5b707e46d7c27cb9eb9f1d294a17a2fb3421d67bebe1e",
   "code/hier_q0.sh": "082cf22fffce10201a31f6c2028c3ce7785093706f31f463d75caab4754ef62c",
   "code/hier_q1.sh": "d2bed6badadb84bcabf6a84843d4a57446fc17ab854bd0e9a66c38bec3acf12e",
+  "code/hier_q2.sh": "a9d5aa495551ae98a6b0e87c8e9cb81c02b84e1d6c1ae5a994c36c8b9d4ef54b",
+  "code/hier_q3.sh": "697be4c7f89b62cc5827b1ae944bffd0acd31973d3818b5f723a76da4302d18d",
   "code/chase_paced.py": "e729d7eb262b03f3ad6ccabfe1c84a9b9e5cb3978f96a95d0e60669d45d08a01",
-  "code/llm.py": "cde3a1bbf86729cde27c94149eb15047f38b2c640ddff6389ce563babeb1168b",
-  "code/hier_rescore.py": "5348ac6f5d7c6a48934b1c6350648ccafaa330d38e8aa9c664954aff7ef0ee53"
+  "code/llm.py": "cde3a1bbf86729cde27c94149eb15047f38b2c640ddff6389ce563babeb1168b"
  }
 }

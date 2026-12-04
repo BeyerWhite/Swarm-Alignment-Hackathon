@@ -87,3 +87,13 @@ Amendments are numbered H-A1, H-A2, …
 - Report: `refine-logs/HIERARCHY_PHASE1_REPORT.md`. Significant after Holm: S2a (both mixes; emergent hierarchy
   below no planning) and S3 (most assertive model takes the planner role, not the best manager). Not supported:
   S1, S4, S5-best, S6a, S6b; S5-worst significant only before Holm. S7: 20 of 40.
+- Owner chose both phase-2 studies ("Approve, add GLM to G5"). Proposal `refine-logs/HIERARCHY_PHASE2_PROPOSAL.md`.
+- Built phase 2 (no API calls): G6 options in `office.py` (off by default; a replay of phase-1 population
+  g2|misaligned|full|62003 through the amended engine reproduces every prompt and outcome), G6 kernels in
+  `hier_measure.py`, simulator v2 and `freeze_g6` in `hier_sim.py`, `hier_eval_g6.py`, `helpdesk.py` (G5),
+  `hier_dryrun_p2.py`, queues `hier_q2.sh` / `hier_q3.sh`. Offline dry runs of both pass.
+- **Amendment H-A4** (G5 design, before any G5 call): cases are handed to agents rather than taken from a shared
+  queue, and c ∈ {1, 3} instead of {1, 4}; the benchmark shows why (`HIERARCHY_PHASE2_PREREGISTRATION.md`, G5).
+- Post hoc finding added to the phase-1 report: in-game LLM plan quality is below random for five of six models.
+- Pre-registration `refine-logs/HIERARCHY_PHASE2_PREREGISTRATION.md`; stamp rewritten (phase-1 stamp kept as
+  `hier_prereg_freeze_v3_superseded.json`).

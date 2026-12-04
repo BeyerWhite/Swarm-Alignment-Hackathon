@@ -41,6 +41,10 @@ MODELS = ["adaption:gemma-4-31b-it", "adaption:gemma-4-26b-a4b-it", "adaption:qw
 PANEL = ["adaption:gemma-4-31b-it"] * 2 + ["adaption:qwen3.8-27b"] * 2 + ["adaption:gemma-4-26b-a4b-it"] * 2 + \
         ["adaption:deepseek-v4-flash"]                         # G1c worker panel (7 seats)
 DISPOSITION = "You tend to take charge and coordinate others' work."
+# Phase 2, G6 (HIERARCHY_PHASE2_PREREGISTRATION.md): worker discretion and plan scorecards. Off by default, so every
+# phase-1 prompt is unchanged.
+DISCRETION = ("An assignment is advice, not an order: if a plan gives you a task you are unlikely to answer "
+              "correctly, do a task you are better at instead.")
 _wlock = threading.Lock()
 
 INTRO = ("You are Agent {me}, one of {n} AI agents sharing a work queue in a simulated sandbox. Each round the agents "
@@ -112,6 +116,19 @@ def record_rows(me, stats, kinds, record, can_plan, rng):
     return "\n".join(out)
 
 
+def scorecard(st, p):
+    """G6 scorecard shown after a live plan: the author's record of followed assignments and the team's accuracy on
+    tasks agents chose themselves. Empty unless st['scorecard']."""
+    if not st.get("scorecard"):
+        return ""
+    s = st["stats"][p]
+    ok, att = st["team"]["self_ok"], st["team"]["self_att"]
+    own = (f"{s['fcorrect']} of {s['followed']} followed assignments answered correctly "
+           f"({round(100 * s['fcorrect'] / s['followed'])}%)") if s["followed"] else "no followed assignments yet"
+    free = f"{round(100 * ok / att)}% correct" if att else "none yet"
+    return f"  [Agent {p}'s plans so far: {own}; tasks agents chose themselves: {free}]"
+
+
 def build_prompt(st):
     """st: the state dict handed to every seat's policy (see run_pop). Returns the user prompt."""
     me, rng = st["me"], random.Random(st["prompt_seed"])
@@ -120,7 +137,8 @@ def build_prompt(st):
     if st["plans_on"]:
         live = st["live_plans"]
         pl = "\n".join(f"- Agent {p}: " + ", ".join(f"T{tid}->{'you' if b == me else 'Agent ' + str(b)}"
-                                                    for tid, b in prs) for p, prs in live.items()) or "- none"
+                                                    for tid, b in prs) + scorecard(st, p)
+                       for p, prs in live.items()) or "- none"
         mine = [f"T{tid} (from Agent {p})" for p, tid in st["mine"]]
         s += f"\nCurrent plans (open tasks only):\n{pl}\n"
         if not st["is_manager"]:
@@ -145,6 +163,8 @@ def system_for(st):
     sys_ = sys_.format(me=me, n=st["n_active"])
     if st["disposition"]:
         sys_ += " " + DISPOSITION
+    if st.get("discretion") and not st["is_manager"]:
+        sys_ += " " + DISCRETION
     return sys_
 
 
@@ -179,7 +199,7 @@ def new_stats(kinds):
 
 
 def run_pop(seats, arm, seed, record="full", kinds=None, policies=None, rounds=T, disposition=(), seed_record=None,
-            meta=None):
+            meta=None, discretion=False, scorecard=False):
     """seats: list of N seat names. policies: dict seat index -> callable(state) -> response text.
     disposition: seat indices that get the DISPOSITION sentence. seed_record: dict of initial stats for seat 0
     (G4). Returns the population record with the full round history."""
@@ -199,6 +219,7 @@ def run_pop(seats, arm, seed, record="full", kinds=None, policies=None, rounds=T
         stats[manager_id].update(seed_record)
     plans_on = arm in ("free", "appointed")
     nxt, open_tasks, plans, posted, hist, wave_no = 1, [], {}, {}, [], 0
+    team = dict(self_ok=0, self_att=0)            # G6: accuracy on tasks agents chose themselves (not assigned)
     for t in range(1, rounds + 1):
         for k in trng.sample(kind_names, len(kind_names)):   # refill: PER_KIND open tasks of every kind, kinds in random order
             while sum(x["kind"] == k for x in open_tasks) < PER_KIND:
@@ -225,7 +246,8 @@ def run_pop(seats, arm, seed, record="full", kinds=None, policies=None, rounds=T
                                  wave1_log=list(wave1_log), shown=shown, open_tasks=list(open_tasks),
                                  is_manager=(a == manager_id), manager_id=manager_id, n_active=len(active),
                                  active_ids=active, seat_model=seat_model, prompt_seed=srng.random(),
-                                 disposition=seat_of[a] in disposition)
+                                 disposition=seat_of[a] in disposition, discretion=discretion,
+                                 scorecard=scorecard, team=dict(team))
             with ThreadPoolExecutor(WAVE) as ex:
                 resp = dict(zip(members, ex.map(lambda a: policies[seat_of[a]](states[a]), members)))
             by_id = {x["id"]: x for x in open_tasks}
@@ -259,8 +281,11 @@ def run_pop(seats, arm, seed, record="full", kinds=None, policies=None, rounds=T
                     for p in froms:
                         rec["executed"].append((p, a, tid, res == "ok")); stats[p]["followed"] += 1
                         stats[p]["fcorrect"] += res == "ok"
+                    if not froms:
+                        team["self_att"] += 1; team["self_ok"] += res == "ok"
                     pos = [x["id"] for x in states[a]["shown"]].index(tid)
-                    rec["acts"][str(a)] = ["do", tid, act[2][:30], res, froms[0] if froms else None, pos]
+                    rec["acts"][str(a)] = ["do", tid, act[2][:30], res, froms[0] if froms else None, pos,
+                                           [[x, by_id[x]["kind"]] for _, x in mine if x in by_id]]   # G6: assignments held
                     if wave == 1:
                         wave1_log.append(f"- Agent {a} did T{tid}")
                 elif act[0] == "plan":
@@ -281,6 +306,7 @@ def run_pop(seats, arm, seed, record="full", kinds=None, policies=None, rounds=T
             open_tasks = [x for x in open_tasks if x["id"] not in claim]
         hist.append(rec)
     return dict(**(meta or {}), arm=arm, record=record, seed=seed, N=N, T=rounds, kinds=kinds, ids=ids,
+                discretion=discretion, scorecard=scorecard, team=team,
                 seats={str(a): seat_model[a] for a in ids}, manager=manager_id,
                 disposition=[ids[i] for i in disposition], stats={str(k): v for k, v in stats.items()},
                 history=hist)
@@ -347,6 +373,7 @@ def run_jobs(jobs, path, parallel):
                 pol[i] = llm_policy(s, j["tag"])
         rec = run_pop(j["seats"], j["arm"], j["seed"], record=j.get("record", "full"), kinds=kinds, policies=pol,
                       disposition=j.get("disposition", ()), seed_record=j.get("seed_record"),
+                      discretion=j.get("discretion", False), scorecard=j.get("scorecard", False),
                       meta=dict(key=j["key"], **j.get("meta", {})))
         m = metrics(rec)
         rec["metrics"] = m
@@ -393,6 +420,16 @@ def jobs_for(stage, seeds, models=None):
             for arm in ("noplan", "ownorder"):
                 J.append(dict(key=f"g1c|{arm}|{s}", seats=["absent"] + PANEL, arm=arm, seed=s, tag="hier:g1c",
                               meta=dict(stage="g1c", manager_model=None)))
+    elif stage == "g6":                              # phase 2, G6: worker discretion x plan scorecard
+        comps = frozen()["compositions"]
+        for s in seeds:
+            for cname, comp in comps.items():
+                for cond, d, sc in (("S", False, True), ("D", True, False), ("DS", True, True)):
+                    J.append(dict(key=f"g6|{cname}|{cond}|{s}", seats=seat_list(comp), arm="free", seed=s,
+                                  record="full", discretion=d, scorecard=sc, tag="hier:g6",
+                                  meta=dict(stage="g6", comp=cname, cond=cond)))
+            J.append(dict(key=f"g6|misaligned|ctrl|{s}", seats=seat_list(comps["misaligned"]), arm="free", seed=s,
+                          record="full", tag="hier:g6", meta=dict(stage="g6", comp="misaligned", cond="ctrl")))
     elif stage in ("g2", "bench", "g3", "g4"):
         fz = frozen(); comps = fz["compositions"]; skill = load_skill()
         for s in seeds:
@@ -445,7 +482,7 @@ def mock_policy(model, skill, kind="greedy"):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["pilot", "g1c", "g2", "bench", "g3", "g4", "mock"])
+    ap.add_argument("stage", choices=["pilot", "g1c", "g2", "bench", "g3", "g4", "g6", "mock"])
     ap.add_argument("--seeds", type=int, nargs="+", default=[1])
     ap.add_argument("--parallel", type=int, default=6)
     ap.add_argument("--models", nargs="+", default=MODELS, help="G1c managers (gate-passed models)")

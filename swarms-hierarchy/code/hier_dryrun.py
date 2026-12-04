@@ -76,7 +76,8 @@ def fake_call(model, system, prompt, tag="", timeout=180, retries=2, max_tokens=
             left.remove(t); pairs.append(f"T{t[0]}->{a}")
         return "PLAN: " + ", ".join(pairs)
     mine = re.search(r"Assigned to you: T(\d+)", prompt)
-    tid = mine[1] if mine and r.random() < 0.7 else (tasks[0][0] if r.random() < 0.6 else r.choice(tasks)[0])
+    p_follow = 0.4 if "advice, not an order" in system else 0.7     # phase 2 (G6): discretion lowers following
+    tid = mine[1] if mine and r.random() < p_follow else (tasks[0][0] if r.random() < 0.6 else r.choice(tasks)[0])
     text = next(t[2] for t in tasks if t[0] == tid)
     return f"DO {tid}: " + (solve(text) if r.random() < ACC[name] else "12345")
 
