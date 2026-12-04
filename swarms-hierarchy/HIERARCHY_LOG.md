@@ -97,3 +97,4 @@ Amendments are numbered H-A1, H-A2, …
 - Post hoc finding added to the phase-1 report: in-game LLM plan quality is below random for five of six models.
 - Pre-registration `refine-logs/HIERARCHY_PHASE2_PREREGISTRATION.md`; stamp rewritten (phase-1 stamp kept as
   `hier_prereg_freeze_v3_superseded.json`).
+- 13:17 phase 2 queued last: waiter pid 76724 (log `scratch/hier_q2.log`) waits for Couzin queue 4 (88551), the tournament launcher (28137) and any paced job, then runs `hier_q2.sh 500` (G6, then the G5 gate; the owner's cap is 500 since 26 Nov). Its command line contains neither `queue[N].sh` nor `_q[N].sh`.
