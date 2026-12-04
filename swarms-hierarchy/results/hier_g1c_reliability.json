@@ -1,0 +1,21 @@
+{
+ "best": "adaption:glm-5.2",
+ "p_best_stays_best": 0.373,
+ "n_seeds": 16,
+ "gain": {
+  "adaption:gemma-4-31b-it": -0.2791666666666667,
+  "adaption:gemma-4-26b-a4b-it": -0.33333333333333337,
+  "adaption:qwen3.8-27b": -0.4708333333333333,
+  "adaption:deepseek-v4-flash": -0.30000000000000004,
+  "adaption:qwen3.5-397b": -0.44583333333333336,
+  "adaption:glm-5.2": -0.25833333333333336
+ },
+ "gain_se": {
+  "adaption:gemma-4-31b-it": 0.14797631817537812,
+  "adaption:gemma-4-26b-a4b-it": 0.11785113019775793,
+  "adaption:qwen3.8-27b": 0.08061539922739695,
+  "adaption:deepseek-v4-flash": 0.10869597423462754,
+  "adaption:qwen3.5-397b": 0.12977455523015743,
+  "adaption:glm-5.2": 0.09186846474615114
+ }
+}

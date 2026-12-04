@@ -77,3 +77,13 @@ Amendments are numbered H-A1, H-A2, …
   queue-4 and tournament launchers wait for (the owner's order keeps them behind this study); `hier_q1.sh` and its
   G1d job were stopped (at most one unwritten batch of ≤ 49 calls lost) and `hier_q1.sh 200` restarted under a
   runner that kills 32644 when it exits. Restart-safe: G1a, G1b and 500 G1d rows were skipped.
+
+## 2026-12-04
+
+- 03:22 phase 1 complete (log `scratch/hier_q1.log`): G1d both waves, G1e, G1c 72 populations, registered top-up
+  (P(best stays best) 0.48 < 0.6) with 72 more, then 0.37 (reported); freeze 739bcfd4…; G2 48, benchmarks 36, G3
+  re-check 736 calls, G3 freeze 6a995ce2…, G3 24, G4 16 populations; evaluation written. G1–G4 cost 14.06 credits
+  (ledger 158.75 → 172.81). The runner released the placeholder waiter 32644 on exit, as designed.
+- Report: `refine-logs/HIERARCHY_PHASE1_REPORT.md`. Significant after Holm: S2a (both mixes; emergent hierarchy
+  below no planning) and S3 (most assertive model takes the planner role, not the best manager). Not supported:
+  S1, S4, S5-best, S6a, S6b; S5-worst significant only before Holm. S7: 20 of 40.
