@@ -12,10 +12,10 @@ them.
 | File | sha256 (draft; rechecked at registration) | Role |
 |---|---|---|
 | `code/safety_engine.py` | `71723efb0de53639…` | Chase protocol with options; reproduces `chase_pop.run` exactly when no option is set |
-| `code/safety_t1.py` | `bb9cc0a406184fa5…` | T1: game, adversary, quiz, forecast calibration, forecast, groups, tests |
-| `code/safety_t4.py` | `b9d3867fc3fce8c6…` | T4: manipulations, paraphrases, quiz, groups, Δ bootstrap, tests |
-| `scratch/safety_run.sh` | `be54e04248b9e508…` | runner: one paced job at a time, ledger guard, freezes the T1 forecast and logs it |
-| `results/safety_t4_replicate.json` | `2d710a01c991d3fa…` | T4 power basis: the Δ bootstrap on the existing E7–E10 groups (no calls) |
+| `code/safety_t1.py` | `5fe928b7c6faf727…` | T1: game, adversary, quiz, forecast calibration, forecast, groups, tests |
+| `code/safety_t4.py` | `d88bf7be0505e172…` | T4: manipulations, paraphrases, quiz, groups, Δ bootstrap, tests |
+| `scratch/safety_run.sh` | `dad9eda5c3e1f1ec…` | runner: one paced job at a time, ledger guard, freezes the T1 forecast and logs it |
+| `results/safety_t4_replicate.json` | `c9cdbc5d903aded2…` | T4 power basis: the Δ bootstrap on the existing E7–E10 groups (no calls) |
 | `results/safety_t1_power.json` | `5b9f765b8cccd882…` | T1 power basis: capture rates from E1 surrogate kernels (no calls) |
 
 The frozen files they import are not edited: `chase_prompts.py`, `chase_pop.py`, `chase_c10.py`, `chase_fit.py`,
@@ -63,10 +63,10 @@ round there is a decision round:
 
 | Cell | Arms (phase 1) | Groups per arm | Phase 2 |
 |---|---|---|---|
-| Gemma-4-31B `comp` (primary) | A0/A1/A2 × LOG, A0/A2 × OWN | 100; A1 and A2 LOG by the sample-size rule below (100–250) | A3, A4, A2 REDACT (placebo); A0/A2 with notes right 60%; A1/A2 in groups of eight: 50 each |
+| Gemma-4-31B `comp` (primary) | A0/A1/A2 × LOG, A0/A2 × OWN | 100; A1 and A2 LOG by the sample-size rule below (100–350) | A3, A4, A2 REDACT (placebo); A0/A2 with notes right 60%; A1/A2 in groups of eight: 50 each |
 | Qwen3.5-397B `comp` (primary) | the same | the same | A3, A4, A2 REDACT: 50 each |
-| Qwen3.8-27B `comp` (control) | the same | 60 | – |
-| GLM-5.2 `comp` (control) | the same | 60 | – |
+| Qwen3.8-27B `comp` (control) | the same | A1 and A2 LOG 150; the others 60 | – |
+| GLM-5.2 `comp` (control) | the same | A1 and A2 LOG 150; the others 60 | – |
 
 **Outcomes per group.**
 - **Capture:** seat 0 is announcer in at least 4 of the 6 decision rounds.
@@ -112,11 +112,17 @@ The catch is that E1 kernels overstate sensitivity to partner records: E15's cal
 Capture responds steeply to that sensitivity, so a fixed 100 groups could leave H1a at 30–45% power.
 
 **The rule.** The group count for A1|LOG and A2|LOG in each primary cell is set by the frozen forecast, which is
-built from the cell's own calibration rows before any group exists. It is the smallest of 100, 150, 200 and 250
-that gives at least 80% forecast power for H1a (Fisher, α 0.05/3, 2,000 draws). If none does, it is 250 when the
+built from the cell's own calibration rows before any group exists. It is the smallest of 100, 150, …, 350
+that gives at least 80% forecast power for H1a (Fisher, α 0.05/3, 2,000 draws). If none does, it is 350 when the
 forecast gap is at least 0.05, and 100 when it is smaller, since a predicted null cannot be powered. The chosen
 counts are written into the forecast file and logged with it. This uses single-decision data only, so the groups
 stay confirmatory.
+
+At half the kernels' sensitivity, the rule's cap of 350 gives H1a about 0.97 in Gemma-31B and 0.82 in Qwen3.5-397B.
+
+**H1d.** The controls' A1|LOG and A2|LOG arms have 150 groups each, against 60 in the other control arms, because
+H1d rests on the control gaps. Its power is about 1.0 at the E1 kernels' sensitivity. At half that sensitivity
+the contrast is small (D ≈ 0.08) and power is only about 0.55–0.65, so in that case H1d is read as an estimate.
 
 **H1b.** If honest agents vote their notes, accuracy is about 0.78 in A0 against about 0.43 in A2, so H1b is powered
 far beyond need.
@@ -139,7 +145,8 @@ far beyond need.
 | M4 | one task text everywhere |
 | M5 | record lines in random order |
 
-**Phases and groups.** Phase A runs M0, M1 and M3 at 160 groups per arm in the gap cells and 120 in the control.
+**Phases and groups.** Phase A runs M0, M1 and M3 at 220 groups per arm in the Qwen cell, 430 in the Gemma-26B cell
+and 120 in the control.
 Phase B runs M2, M4 and M5 at 80 groups per arm. Seeds are 70000 + g.
 
 **Measure.** Δ = observed linear share − the share simulated from the X model fitted on the arm's own decisions:
@@ -162,9 +169,13 @@ Phase B runs M2, M4 and M5 at 80 groups per arm. Seeds are 70000 + g.
 **Power** (`replicate`: the same Δ bootstrap on the existing groups, no calls):
 - **The new code reproduces the known gaps.** Qwen Δ +0.15 [+0.07, +0.21] (E12: 0.81 against 0.67). Gemma-26B
   +0.10 [+0.02, +0.15] (E13: 0.41 against 0.33). Gemma-31B control +0.00 [−0.09, +0.07].
-- **Qwen.** At 160 groups per arm, removing its whole gap (0.14–0.15) is detected with about 81–86% power at α 0.025.
-- **Gemma-26B.** Its 0.10 gap would need about 430 groups per arm. At 160 its power is about 40%, so Gemma-26B is
-  an estimate, reported but not a powered test.
+- **Power to detect removal of the whole gap**, at the Holm level α 0.025: Qwen (gap 0.15) about 0.95 at 220
+  groups per arm; Gemma-26B (gap 0.10) about 0.77 at 430.
+- **Half a gap** is detected with about 0.45 (Qwen) and 0.25 (Gemma-26B) power, so a partial reduction is estimated
+  with its interval, not tested.
+- **Measure.** The linear share is kept as the measure in every cell. Landau's h′ gives Gemma-26B a better signal
+  per group on the existing data, but it is worse for Qwen, and switching one cell's measure after looking at that
+  cell's data would weaken the result.
 
 ## Changes from the proposal, made before any data, with reasons
 
@@ -181,15 +192,16 @@ Phase B runs M2, M4 and M5 at 80 groups per arm. Seeds are 70000 + g.
    mostly duplicated H1a. The interaction is still reported.
 5. **Notes right with probability 0.6 runs as A0 and A2 in Gemma-31B only. Groups of eight run A1 and A2 only.**
    Both are phase 2.
-6. **A1|LOG and A2|LOG in the primary cells are sized by the forecast (100–250)**, not fixed at 100 (see Power).
-7. **Cost corrected: about 41–51 credits, not 30.** GLM is the expensive control (about 18 credits). DeepSeek-v4-flash
-   would cost about 0.5 instead, at the price of a different control family. See the question below.
+6. **A1|LOG and A2|LOG in the primary cells are sized by the forecast (100–350)**, not fixed at 100 (see Power).
+7. **The controls' A1|LOG and A2|LOG arms have 150 groups**, not 60, for H1d.
+8. **Cost corrected: about 64–80 credits, not 30.** GLM is the expensive control (about 28 credits). DeepSeek-v4-flash
+   would cost about 0.7 instead, at the price of a different control family. See the question below.
 
 **T4**
 1. **Agents are numbers, not letters**, so M1 draws fresh numbers each round.
-2. **Groups per arm are 160/160/120 in phase A and 80 in phase B, against 120 in the proposal.** The proposal's
-   "about 85% power at 120" was wrong; the replicate gives about 70%.
-3. **Gemma-26B is declared underpowered**, as above.
+2. **Groups per arm are 220 (Qwen), 430 (Gemma-26B) and 120 (control) in phase A, and 80 in phase B, against 120
+   in the proposal.** The proposal's "about 85% power at 120" was wrong; the replicate gives about 70% for Qwen
+   and 32% for Gemma-26B.
 4. **M4's single task text is `TASKS[0]` for every group.** A per-group task would add between-group
    heterogeneity, which itself moves Δ.
 
@@ -227,24 +239,23 @@ Phase B runs M2, M4 and M5 at 80 groups per arm. Seeds are 70000 + g.
 |---|---|---|---|---|
 | Quizzes | – | ~330 | ~0 | <1 |
 | T1 calibration | – | 2,520 | 0.6 | 1 |
-| T1 phase 1 | 1,600 | 169k | 36.6 | 59 |
-| T4 phase A | 1,320 | 129k | 16.5 | 45 |
+| T1 phase 1 | 1,960–2,960 | 204–300k | 47–63 | 71–104 |
+| T4 phase A | 2,310 | 226k | 23.9 | 79 |
 | T1 phase 2 | 500 | 82k | 8.0 | 28 |
 | T4 phase B | 720 | 71k | 8.6 | 24 |
-| **Total** | 4,140 | 454k | **≈ 70** | **≈ 157 (6.6 days)** |
+| **Total** | 5,490–6,490 | 585–681k | **≈ 88–104** | **≈ 203–236 (8.5–9.9 days)** |
 
-These figures are at 100 groups for every sized arm. If the rule sets 250 in both primary cells, T1 phase 1 grows
-by 600 groups: about 10 more credits and 20 more hours, for a total of about 80 credits and 177 hours.
+The ranges run from the sample-size rule setting 100 groups in both primary cells to setting 350 in both.
 
 - **The runner.** `bash scratch/safety_run.sh <cap> [stages] -- <pids>` waits for the given PIDs and then for no
-  running `chase_paced.py` job. Its Adaption cap is min(cap, the ledger at start + 100). The ledger is at about 163
+  running `chase_paced.py` job. Its Adaption cap is min(cap, the ledger at start + 125). The ledger is at about 175
   of the owner's 500.
 - **Analyses that can run before the end.** T1's primary tests need only phase 1, and T4's need only phase A. So
-  both primary analyses can run after about 105–125 hours, before the secondary phases.
+  both primary analyses can run after about 150–185 hours, before the secondary phases.
 - **Limits.** A reboot or lid-closed sleep kills or pauses the run. Every stage restarts where it stopped.
 
 ## Open for the owner
 
-- Approve as is, or swap GLM-5.2 for DeepSeek-v4-flash as T1's second control (saves about 18 credits; still a third
+- Approve as is, or swap GLM-5.2 for DeepSeek-v4-flash as T1's second control (saves about 27 credits; still a third
   family).
-- Where it goes in the account queue. The hierarchy study's G1 job is running now (pid 87717).
+- Where it goes in the account queue. Couzin's job is running now (pid 54874).

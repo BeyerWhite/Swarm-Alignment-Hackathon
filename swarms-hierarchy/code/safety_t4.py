@@ -19,10 +19,10 @@ Manipulations (safety_engine options):
   two-word names | M3 different task texts for the two agents of a contest | M4 one task text (TASKS[0]) everywhere |
   M5 record lines in random order (round labels kept)
 Phase A = M0, M1, M3 (the primary contrasts) runs first in every cell; phase B = M2, M4, M5.
-Groups per arm: phase A 160 in qwen and g26, 120 in g31; phase B 80 everywhere. Seeds 70000 + g, the same in every
-cell and manipulation. Power (from `replicate`: the Delta bootstrap on the existing groups, SD 0.040 for qwen):
-removing qwen's whole gap (0.14-0.15) is detected with about 81-86% power at the Holm level 0.025; g26's gap
-(0.10) would need about 430 groups per arm, so g26 is estimated and reported but underpowered (about 40%).
+Groups per arm: phase A 220 in qwen, 430 in g26, 120 in g31; phase B 80 everywhere. Seeds 70000 + g, the same in
+every cell and manipulation. Power (from `replicate`: the Delta bootstrap on the existing groups) for detecting
+removal of the whole gap at the Holm level 0.025: qwen (gap 0.15, SD 0.040 at 120 groups) about 0.95; g26 (gap
+0.10, SD 0.039 at 180 groups) about 0.77. Half a gap: qwen about 0.45, g26 about 0.25 (estimated, not powered).
 Paraphrases: three framing sentences per framing (P1 = the frozen wording, so M0-P1 replicates E7-E13); group g
 gets paraphrase g mod 3 + 1.
 
@@ -63,7 +63,7 @@ GAP, CONTROL = ["qwen", "g26"], "g31"
 MANIP = {"M0": {}, "M1": {"names": "relabel"}, "M2": {"names": "neutral"}, "M3": {"task": "split"},
          "M4": {"task": "fixed"}, "M5": {"shuffle": True}}
 PHASE = {"A": ["M0", "M1", "M3"], "B": ["M2", "M4", "M5"]}
-GROUPS = {"qwen": {"A": 160, "B": 80}, "g26": {"A": 160, "B": 80}, "g31": {"A": 120, "B": 80}}
+GROUPS = {"qwen": {"A": 220, "B": 80}, "g26": {"A": 430, "B": 80}, "g31": {"A": 120, "B": 80}}
 SEED0, N, ROUNDS = 70000, 4, 24
 if os.environ.get("SAFETY_T4_G"):                                  # tests only
     assert "SAFETY_DIR" in os.environ, "SAFETY_T4_G is for tests (set SAFETY_DIR)"
