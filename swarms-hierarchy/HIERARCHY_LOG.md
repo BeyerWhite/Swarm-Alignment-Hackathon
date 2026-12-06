@@ -98,3 +98,4 @@ Amendments are numbered H-A1, H-A2, …
 - Pre-registration `refine-logs/HIERARCHY_PHASE2_PREREGISTRATION.md`; stamp rewritten (phase-1 stamp kept as
   `hier_prereg_freeze_v3_superseded.json`).
 - 13:17 phase 2 queued last: waiter pid 76724 (log `scratch/hier_q2.log`) waits for Couzin queue 4 (88551), the tournament launcher (28137) and any paced job, then runs `hier_q2.sh 500` (G6, then the G5 gate; the owner's cap is 500 since 26 Nov). Its command line contains neither `queue[N].sh` nor `_q[N].sh`.
+- 2026-12-06 16:44 reboot killed the waiter (76724) and the queues ahead of it; relaunched 16:47 in the same order: Couzin queue 4 (pid 1466, resumed F4a 16:59), tournament launcher (1493), this study's phase-2 waiter (1508).
