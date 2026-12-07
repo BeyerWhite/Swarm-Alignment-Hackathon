@@ -285,3 +285,48 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
 - **Queue now (Adaption):** Rosen p3, Couzin Qwen and Chase E15 are finished; hierarchy G1–G4 is running; then
   Couzin queue 4 (pid 88551); then the tournament launcher, restarted by its session at cap 500 (amendment T-A3,
   pid 28137). The Claude CLI part is done (auto-resume finished at 04:11).
+
+## 2026-12-07 09:50: queue 4 (M-A5 Adaption part) complete; all of F0–F4 done
+
+- **Run.** Started 2026-12-04 03:27 behind hierarchy G1–G4.
+  - The 2026-12-06 16:44 reboot killed it during F4a (Gemma-26B). The hierarchy session relaunched it at 16:47 at
+    the owner's request: `couzin_launch.sh 4 500`, same guard of 40. Finished stages were skipped on the relaunch;
+    F4a resumed.
+  - Done 2026-12-07 07:43.
+  - Checks: every forecast file dates from 2026-12-04 07:15, before the first population. `couzin_f_freeze.py check`:
+    M-A5 files unchanged.
+  - Spend: study 4.10 → 7.52 credits, so queue 4 used about 3.4 (estimate about 15). Shared ledger 176.2 of 500.
+- **F1, Gemma-31B** (11 cells × 60 groups), coverage 10/11. The one miss is (1, 5): observed 0.50, forecast 0.88
+  [0.70, 0.97].
+  - F1a, primary: the pure-fraction model is rejected in the direction of number. b_n = 0.60, b_N = −0.21, p = 0.0002.
+  - F1b: b_n > 0, p < 10⁻⁶.
+  - F1c: not supported. b_N's 90% CI [−0.34, −0.08] lies inside ±0.25 at its upper end but not at its lower end:
+    a small size penalty.
+  - H1 re-test: at fixed p, consensus rises with N. Slope 0.40 per doubling, p = 0.0002.
+- **F2a, Qwen3.8-27B** (5 × 30), coverage 5/5. Consensus collapses with group size: 0.13 / 0.40 at N = 10 against
+  0.00 / 0.00 at N = 40.
+  - F1a: not supported (b_n = 0.67, b_N = −1.80, p = 0.97); F1b: p = 0.014.
+  - With F2b (Haiku: fraction), the number effect does not generalise beyond Gemma-31B. Holm over the two F2 models:
+    neither rejects the fraction model.
+- **F3a screen.**
+  - Gemma-31B is stubborn at every level from ω = 0.5 up and has no weak level.
+  - Qwen3.5 (strong ω = 60) and DeepSeek (strong only with commitment) have a strong level but no weak level below
+    it (follow at most 0.40 and 0.38).
+  - GLM follows at 0.50 at ω = 0.1 but never reaches the strong criterion, so it has no strong level and no weak level.
+  - Qwen3.8 has neither level.
+  - Only Gemma-26B is eligible: weak ω = 0.1 (follow 0.95), strong ω = 60 (stay 0.90). F3b model: Gemma-26B.
+- **F3b, Gemma-26B** (6 × 24), coverage 6/6.
+  - P4 (a strong minority dictates at n_u = 0): not supported, 0/24 minority wins.
+  - Simultaneous start: 0.00 / 0.12 / 0.50 at n_u 0 / 12 / 24 (forecast 0.04 / 0.37 / 0.43); trend p = 0.0001.
+  - Observe-first: 0.12 / 0.17 at n_u 12 / 24; trend p = 0.045.
+  - H6 analogue (observe-first, minority below one half): 0.15, Wilson upper 0.25, supported.
+  - So even with a strong-versus-weak split, uninformed agents help the minority in this model rather than restoring
+    the majority, as the measured kernel forecast.
+- **F4a** (5 × 24 each).
+  - Gemma-26B, coverage 5/5: simultaneous 0.00 / 0.33 / 0.25, p = 0.022; observe-first 0.12 / 0.08, p = 0.20.
+  - Qwen3.8, coverage 4/5: simultaneous 0.08 / 0.38 / 0.17, p = 0.30, with the n_u 24 arm below its interval;
+    observe-first 0.08 / 0.29 / 0.29, p = 0.063.
+- **F4 summary claim** (with F4b Sonnet): every observed change has the forecast sign (5/5), but none is significant
+  after Holm over the 5 tests (smallest Holm p 0.084). Not supported under the pre-registered rule, which needs at
+  least half significant.
+- **F0 out-of-sample coverage:** 38 of 40 new arms inside their frozen 90% intervals (0.95; target 0.90).

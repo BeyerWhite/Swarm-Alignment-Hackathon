@@ -1,0 +1,55 @@
+{
+ "omega": {
+  "adaption:gemma-4-26b-a4b-it": {
+   "weak": 0.5,
+   "strong": 6.0,
+   "stay0": {
+    "0.5": 0.25,
+    "2.0": 0.7,
+    "6.0": 0.6
+   },
+   "follow1": {
+    "0.5": 0.35,
+    "2.0": 0.19999999999999996,
+    "6.0": 0.25
+   },
+   "flags": [
+    "no omega reaches the strong criterion; strong = 6",
+    "no omega meets the weak criterion; weak = 0.5"
+   ]
+  },
+  "adaption:qwen3.8-27b": {
+   "weak": 0.5,
+   "strong": 6.0,
+   "stay0": {
+    "0.5": 0.41666666666666663,
+    "2.0": 0.3,
+    "6.0": 0.35
+   },
+   "follow1": {
+    "0.5": 0.5833333333333334,
+    "2.0": 0.4,
+    "6.0": 0.25
+   },
+   "flags": [
+    "no omega reaches the strong criterion; strong = 6"
+   ]
+  }
+ },
+ "nonlinearity": {
+  "adaption:gemma-4-26b-a4b-it": {
+   "a": 4.612835308239983,
+   "beta": 0.6155034306233569,
+   "c": 0.20204875991977922,
+   "contrast": 0.3,
+   "n": 480
+  },
+  "adaption:qwen3.8-27b": {
+   "a": 0.5534324554896743,
+   "beta": -0.4952611925597711,
+   "c": 0.16220745800053682,
+   "contrast": 0.2625,
+   "n": 480
+  }
+ }
+}

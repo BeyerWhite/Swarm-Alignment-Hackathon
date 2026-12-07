@@ -1,0 +1,32 @@
+{
+ "omega": {
+  "adaption:gemma-4-31b-it": {
+   "weak": 0.5,
+   "strong": 6.0,
+   "stay0": {
+    "0.5": 1.0,
+    "2.0": 1.0,
+    "6.0": 1.0
+   },
+   "follow1": {
+    "0.5": 0.0,
+    "2.0": 0.0,
+    "6.0": 0.0
+   },
+   "flags": [
+    "no omega meets the weak criterion; weak = 0.5",
+    "weak >= strong; weak set to 0.5",
+    "fallback strong 6, weak 0.5"
+   ]
+  }
+ },
+ "nonlinearity": {
+  "adaption:gemma-4-31b-it": {
+   "a": 3.506252136160831,
+   "beta": 0.06235135145263605,
+   "c": -0.18708798693051273,
+   "contrast": 0.09999999999999998,
+   "n": 960
+  }
+ }
+}

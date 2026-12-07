@@ -1,29 +1,53 @@
 {
  "experiments": [
+  "f1",
+  "f2a",
   "f2b",
+  "f3",
+  "f4a",
   "f4b"
  ],
  "F4": {
+  "f4a|adaption:gemma-4-26b-a4b-it|sign_sim": {
+   "p": 0.021548922553872307,
+   "p_holm": 0.08619569021548923
+  },
+  "f4a|adaption:gemma-4-26b-a4b-it|sign_obs": {
+   "p": 0.1976401179941003,
+   "p_holm": 0.3952802359882006
+  },
+  "f4a|adaption:qwen3.8-27b|sign_sim": {
+   "p": 0.30053497325133743,
+   "p_holm": 0.3952802359882006
+  },
+  "f4a|adaption:qwen3.8-27b|sign_obs": {
+   "p": 0.06264686765661717,
+   "p_holm": 0.18794060296985152
+  },
   "f4b|claude:sonnet|sign_sim": {
    "p": 0.0167991600419979,
-   "p_holm": 0.0167991600419979
+   "p_holm": 0.0839958002099895
   }
  },
  "F4_claim": {
   "all_signs_right": true,
-  "significant_after_holm": 1,
-  "tests": 1,
-  "supported": true
+  "significant_after_holm": 0,
+  "tests": 5,
+  "supported": false
  },
  "F2": {
+  "f2a|adaption:qwen3.8-27b|F1a_reject_fraction": {
+   "p": 0.9686408519386212,
+   "p_holm": 0.9999999999999978
+  },
   "f2b|claude:haiku|F1a_reject_fraction": {
    "p": 0.4999999999999989,
-   "p_holm": 0.4999999999999989
+   "p_holm": 0.9999999999999978
   }
  },
  "F0_out_of_sample_coverage": {
-  "inside": 8,
-  "arms": 8,
-  "rate": 1.0
+  "inside": 38,
+  "arms": 40,
+  "rate": 0.95
  }
 }
