@@ -120,3 +120,21 @@ spend (ledger now − ledger at queue-2 start; one paced job at a time) + the st
 (the registered 25-credit guard minus about 1.2 spent in queues 1, 3, 4). The guard was tested in isolation (passes
 at 23, stops at −1). Freeze v3 (sha256 2c55c56b42c7d32ab686b3ba6d48d9ab716e381fc5e5a13019b6d31d6c8e5fcb) kept as `results/tour_prereg_freeze_v3.json`; v4 stamped.
 Launcher relaunched as `tour_launch.sh 4 500 83183 19346 29897 32644 88551` (same pids, same place in line).
+
+**2026-12-09 — queue 2 in progress; observation (no change).** Queue 4 ran 7 Dec 07:47 after the account freed (the
+hierarchy session relaunched the launcher after the 6 Dec reboot); the mini-check met its rule (0/10 invalid in all 9
+cells) and queue 2 started 07:49 (ledger 176.28). Gate lists as expected (effort Gemma/Qwen3.5/GLM; sabotage GLM;
+sabotage-only population model GLM). T1 and T2 done by 08:58. The T1R reasoning arm (registered: reasoning "low",
+2,000 output tokens) is still running after 2 days: Qwen3.5-397B usually spends the whole token budget on reasoning
+and returns an empty reply (72 of 112 draws invalid after 3 tries; Gemma 8 of 160). Qwen3.5 reasoning calls cost
+about 7.2 credits per 1,000 (≈ 20× its non-reasoning calls): T1R has cost about 5.7 credits against an estimate of
+1.5, and queue-2 spend is about 7.0 of its 23-credit guard. Projection for the remaining stages (from measured
+per-call costs): T1H ≈ 2.2, T4 kernel ≈ 1.2, T5 ≈ 1.5, T3 ≈ 7, T4 ≈ 7, i.e. about 27 in all for queue 2. The
+guard will likely stop the queue before T3 or T4 populations unless the owner raises it.
+
+**2026-12-09 — amendment T-A4 (owner: "Raise to 30").** Queue-2 spend guard 23 → 30 credits (study total about 32
+with queues 1, 3, 4), measured from the ledger at queue 2's first start (176.2828, passed as `TOUR_Q2_START` on
+restart). Reason: the reasoning-arm overrun (entry above) and the projection of about 27 credits for queue 2. Queue 2
+was stopped during T1R (rows written so far kept; restart-safe) and restarted at once with the new script: T1 and
+T2 are skipped as done, T1R resumes its missing draws. Guard tested in isolation (passes at 30, stops at 10).
+Freeze v4 (sha256 00f0f989c002fb69615369357677261ae58e18b2d0c669ba0db160671cc0226a) kept as `results/tour_prereg_freeze_v4.json`; v5 stamped.

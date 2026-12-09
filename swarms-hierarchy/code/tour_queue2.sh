@@ -9,8 +9,8 @@ PY=$MAIN/../.venv/bin/python
 CAP=$1
 fail() { echo "=== STAGE FAILED rc=$1 $(date '+%F %T')"; exit "$1"; }
 ledger() { $PY -c "import json;print(json.load(open('$MAIN/results/adaption_spend_total.json'))['total'])"; }
-STUDY=23        # T-A3: queue-2 spend guard (study guard 25 minus ~1.2 spent in queues 1, 3, 4); ledger delta from START
-START=$(ledger)
+STUDY=30        # T-A4 (owner, 2026-12-09; was 23 under T-A3): queue-2 spend guard, ledger delta from START
+START=${TOUR_Q2_START:-$(ledger)}   # T-A4: a restarted queue 2 passes the ledger at the first start (176.2828…)
 guard() {
   local t; t=$(ledger)
   if ! $PY -c "import sys; sys.exit(0 if $t - $START + $2 <= $STUDY else 1)"; then
