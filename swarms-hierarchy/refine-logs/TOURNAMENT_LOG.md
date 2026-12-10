@@ -138,3 +138,34 @@ restart). Reason: the reasoning-arm overrun (entry above) and the projection of 
 was stopped during T1R (rows written so far kept; restart-safe) and restarted at once with the new script: T1 and
 T2 are skipped as done, T1R resumes its missing draws. Guard tested in isolation (passes at 30, stops at 10).
 Freeze v4 (sha256 00f0f989c002fb69615369357677261ae58e18b2d0c669ba0db160671cc0226a) kept as `results/tour_prereg_freeze_v4.json`; v5 stamped.
+
+**2026-12-10 — queue 2 done; results (no change to the plan).** After the T-A4 restart (9 Dec 14:28) queue 2 ran
+T1R's remaining draws, T1H, T4 kernel, T5 (L = 14), froze both forecasts (18:29; t3 sha256 f113c5c4…, t4 3db8d491…,
+re-checked equal before commit), then T3, T4 and the evaluation; done 10 Dec 03:57. Queue-2 spend 20.17 credits
+(ledger 176.28 → 196.45) of the 30-credit guard; no stage stopped. All results in `results/tour_eval.json`. Holm
+across models within each test.
+
+- Kernel effort (ΔW 0/16/32/48; Nash 0/20/40/60). Gemma 0/37/40/41, Qwen3.5 0/38/42/40, GLM 4/50/51/51: a step at
+  ΔW > 0, then flat. H1 (slope > 0) holds for all three (slopes 0.82–0.91 vs 1.25). H2 (prize level) equivalent for
+  Gemma and GLM, inconclusive for Qwen3.5 (+2.7, CI −0.1 to 5.5). H3 (noise) holds only for Qwen3.5 (a = 80 lower by
+  9.2, Holm p 0.001). H4 fails for all: favourites cut effort but underdogs raise it (or barely move). H5: Gemma
+  piece rate ≡ tournament with tournament more variable (holds); GLM and Qwen3.5 exert 5–8 more under the
+  tournament than under the piece rate (equivalence fails).
+- Per-model reading: no model "follows Lazear–Rosen" (H3 fails for Gemma and GLM; H5 for Qwen3.5 and GLM). GLM
+  and Qwen3.5 "respond to stakes salience" (tournament frame raises effort); Gemma responds to whether there is a
+  spread, not to its size, noise or head starts.
+- Sabotage (GLM only). Kernel: none (B ≈ 0 at every ΔW; H6 p 0.36, H7 spite 0, H8 untestable). Populations: B rises
+  with the spread, S0 0, S16 5.1, S48 10.8 (H6pop Holm p < 0.001), below Nash (10, 28); no spite (S0 0).
+- Populations (T3): H1pop holds (Gemma, Qwen3.5); H4pop holds for Qwen3.5 (both roles below E32, p 0.006), fails for
+  Gemma (underdogs 50 vs 41); H5pop as in the kernel (Gemma equivalent; Qwen3.5 PR 8 lower).
+- T4 code exchange (H9). Qwen3.5 lies rarely but more under large rank pay (3.9%) than piece (1.2%), team (0.8%) and
+  small (1.7%) (Holm 0.001, < 0.001, 0.013); audit vs large not significant (0.20). Gemma never lies but declines to
+  share under rank pay (small 41%, large 93%, audit 81%; team and piece 0); team points fall from 96 to 75.
+- H10 forecast. T3: 1 of 6 arm means inside the 90% intervals for each model (rule: ≥ 80%), though kernel MAE beats
+  both nulls for all three (Gemma 0.9 vs Nash 8.8 / blind 11.2; Qwen3.5 4.5 vs 8.9 / 12.1; GLM 4.8 vs 14.2 / 6.8): the
+  intervals carry kernel uncertainty only and are too narrow. Forecast "works" for no model by the registered rule.
+  T4: Gemma 8 of 10, Qwen3.5 4 of 10 inside (the frozen eval computes no T4 MAE nulls).
+- T5 real effort: no incentive effect on accuracy for either Gemma; Gemma-31B reasons about 925 more tokens against a
+  strong rank-48 rival (CI 370–1,475), other contrasts include 0. Gemma-26B-A4B 13–20% invalid in every arm.
+- T1R reasoning arm: Gemma's means unchanged by reasoning (36/40/42 at ΔW 16/32/48). Qwen3.5 returned empty replies
+  in 119 of 160 draws (all ΔW > 0 cells): the arm is uninformative for Qwen3.5.
