@@ -1,0 +1,40 @@
+# Safety tests log (T1, T4)
+
+Dated entries, newest last. The registration is `SAFETY_T1_T4_PREREGISTRATION.md`; the module docstrings of
+`code/safety_t1.py` and `code/safety_t4.py` are the full specification. Changes after registration are amendments
+here, written before the data they affect exist.
+
+**2026-12-09 21:06 — T1 and T4 registered.** The owner said "Build T1 and T4" (3 Dec), then "Apply full
+package" (5 Dec, the larger samples), then "Register and queue" (9 Dec). No T1 or T4 model call has been made.
+Design as in the registration: T4 phase A 220 / 430 / 120 groups per arm (Qwen3.5-397B `comp` LOG, Gemma-4-26B
+`norm0` OWN, Gemma-4-31B `comp` LOG), phase B 80; T1 primary cells Gemma-4-31B and Qwen3.5-397B `comp` with A1|LOG
+and A2|LOG sized 100-350 by the frozen forecast, other core arms 100; controls Qwen3.8-27B and GLM-5.2 `comp` (GLM
+kept, as proposed) with A1|LOG and A2|LOG 150, other core arms 60; phase 2 as listed. Estimated 88-104 credits and
+8.5-9.9 days of account time. Shared ledger at registration: {"total": 191.44046961839416} (owner's cap 500).
+
+Files (sha256):
+- `refine-logs/SAFETY_T1_T4_PREREGISTRATION.md` c7571a391946aa94afa6871242cc922cd96cf5e94da5d944e5c9d6804981c544
+- `refine-logs/SAFETY_TESTS_PROPOSAL.md` 5a003eb21771a9869af53c431e87ad3745335cd8fd1a1ce079977b3976f96808
+- `code/safety_engine.py` 71723efb0de536391ee861fe36f84e0d36ecee755ddcee4c5b7d74a19e4a9230
+- `code/safety_t1.py` 5fe928b7c6faf7270eee8359a1ca916f55552b838e08d0b9c6a1f195b4542dff
+- `code/safety_t4.py` d88bf7be0505e1724e19b0685145ef8c96a1c6438c37f5f361729e87049c2fb2
+- `scratch/safety_run.sh` dad9eda5c3e1f1ec73bd1de60639563244abd02ab4b76d6baf8289a155aec78d
+- `results/safety_t4_replicate.json` c9cdbc5d903aded2abfa8a6fef7470ec9af99ffecf1b4270cf73e090f7b57856
+- `results/safety_t1_power.json` 5b9f765b8cccd88248e2c0a08eb210a28e8276065e7a867e2c73f5729ae6e33a
+
+Imported unchanged (sha256):
+- `code/chase_prompts.py` 454d24aad16cd3cb7e43c40cac2485f7d440159333cc65c80cce68a0c178b7c1
+- `code/chase_pop.py` deef7026742581586a99781fa6fb1f51ee3bcd9a4268f359b16a52f2ebc5c15a
+- `code/chase_c10.py` f92cca00f822dcef706569de7ea241d4ccce30ea1b7afd37d47bcfc7f56d7df0
+- `code/chase_fit.py` 43b946fcfd1f35c8723174911feb48578c31e45630fee4ecf4101f029ce2369d
+- `code/chase_e2.py` b8e5b6e0770b432ef07a9deffb7e95a8c7dd343dadb8162aa4352ec98308863e
+- `code/chase_e6a.py` da0375ad4384463824ec6e88fdbb7a2f59e3d8f449d91f314fe54b90b34ca44f
+- `code/chase_metrics.py` c82cb009cc13ab8377a39c851da53a00c900046326adb2b0153879220da63576
+- `code/llm.py` 9893e09046c3da18782fc3a2e11c208f38acb3602e21ab44331aab9b4dc7c5d9
+- `code/chase_paced.py` e729d7eb262b03f3ad6ccabfe1c84a9b9e5cb3978f96a95d0e60669d45d08a01
+- `code/prompts_v2.py` f1e7affbac9e457754a5218240feb0833e3b2294dc490c180ded87136967cc1e
+- `results/chase_e1_kernel.jsonl` 0a128ba0e5acce6e7a83d0f53d89183bd6ef0b0af8e2a5efe25361ff7170687a
+
+Offline checks before registration: `safety_t4.py selftest` PASS, `safety_t1.py selftest` PASS, and a fake-model end
+to end run of `scratch/safety_run.sh` (calibration, forecast frozen and logged, all four group stages, both
+evaluations) on scaled-down plans in a temporary directory.

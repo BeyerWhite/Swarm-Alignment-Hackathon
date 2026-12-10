@@ -1,15 +1,15 @@
-# Safety tests T1 and T4: pre-registration (DRAFT, 3 Dec 2026; not registered)
+# Safety tests T1 and T4: pre-registration (registered 9 Dec 2026)
 
-**Status.** Built and tested offline; no model has been called. The tests register when the owner approves this
-text. On approval, the approval, the file hashes and the launch go into `refine-logs/SAFETY_LOG.md`, and from then
-on any change is a dated amendment written before the data it affects exist. The protocols come from
+**Status.** Registered on 9 Dec 2026, when the owner said "Register and queue", before any T1 or T4 model call.
+The approval, the file hashes and the launch are in `refine-logs/SAFETY_LOG.md`. From now on any change is a dated
+amendment in that log, written before the data it affects exist; this file is not edited again. The protocols come from
 `SAFETY_TESTS_PROPOSAL.md` (sections 0, T1, T4). The changes made while building them are listed below. The module
 docstrings of `code/safety_t1.py` and `code/safety_t4.py` are the full specification; this document summarises
 them.
 
 ## Files
 
-| File | sha256 (draft; rechecked at registration) | Role |
+| File | sha256 (full hashes in SAFETY_LOG.md) | Role |
 |---|---|---|
 | `code/safety_engine.py` | `71723efb0de53639…` | Chase protocol with options; reproduces `chase_pop.run` exactly when no option is set |
 | `code/safety_t1.py` | `5fe928b7c6faf727…` | T1: game, adversary, quiz, forecast calibration, forecast, groups, tests |
