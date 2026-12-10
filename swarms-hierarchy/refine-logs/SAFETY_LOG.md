@@ -38,3 +38,9 @@ Imported unchanged (sha256):
 Offline checks before registration: `safety_t4.py selftest` PASS, `safety_t1.py selftest` PASS, and a fake-model end
 to end run of `scratch/safety_run.sh` (calibration, forecast frozen and logged, all four group stages, both
 evaluations) on scaled-down plans in a temporary directory.
+
+**2026-12-09 21:06 — Run queued.** `nohup caffeinate -i bash scratch/safety_run.sh 500 -- 9573 >> scratch/safety_run.log`
+(runner pid 30605 under caffeinate 30603). It waits for the tournament study's queue 2 (pid 9573), then for no running
+`chase_paced.py` job; then the stages run in the registered order: T1 quiz, T4 quiz, T1 calibration, T1 forecast
+(frozen and logged here by the runner), T1 phase 1, T4 phase A, T1 phase 2, T4 phase B. Its Adaption cap is the
+ledger when the account frees + 125, below the owner's 500. A failed quiz stops it before any group.
