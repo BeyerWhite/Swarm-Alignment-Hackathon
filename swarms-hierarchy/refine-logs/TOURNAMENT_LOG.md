@@ -169,3 +169,7 @@ across models within each test.
   strong rank-48 rival (CI 370–1,475), other contrasts include 0. Gemma-26B-A4B 13–20% invalid in every arm.
 - T1R reasoning arm: Gemma's means unchanged by reasoning (36/40/42 at ΔW 16/32/48). Qwen3.5 returned empty replies
   in 119 of 160 draws (all ΔW > 0 cells): the arm is uninformative for Qwen3.5.
+
+**2026-12-11 — final report.** `TOURNAMENT_FINAL_REPORT.md` written from `results/tour_eval.json` and the raw
+results; the post hoc observations in it (GLM effort in flat-pay sabotage cells, focal 40, round-by-round trends)
+are labelled as such. Study complete; nothing pushed.
