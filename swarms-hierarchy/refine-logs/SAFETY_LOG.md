@@ -74,3 +74,8 @@ Files (sha256):
 - `results/safety_t4_quiz_v1.jsonl` dc8d5da4ab03eeb2c1cc587a7d727aba987e7bc3730569dd5ad9e1a746e4aefb (failed run)
 - `results/safety_t1_quiz.jsonl` 01468a1d9af6694efd24d2893a485ada77171a223f935324604fe87e5de3849f (passed run)
 Checks: `safety_t4.py selftest` PASS; fake-model quiz in a temporary directory runs and writes only there.
+
+**2026-12-11 17:28 — Relaunched.** `nohup caffeinate -i bash scratch/safety_run.sh 500 t4quiz t1cal t1forecast t1pop1
+t4popA t1pop2 t4popB -- 43440 >> scratch/safety_run.log` (runner pid 45460 under caffeinate 45462), with
+`code/safety_t4.py` at 8c82c900… as in amendment 1. It waits for the hierarchy G5 queue (pid 43440, expected to end
+about 21:00 on 11 Dec), then for no running `chase_paced.py`, then reruns the T4 quiz. Ledger 207.44.
