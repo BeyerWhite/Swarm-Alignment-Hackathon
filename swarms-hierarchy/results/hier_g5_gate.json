@@ -1,0 +1,24 @@
+{
+ "models": {
+  "adaption:gemma-4-31b-it": {
+   "quiz": 1.0,
+   "valid": 0.9964285714285714,
+   "passed": true
+  },
+  "adaption:gemma-4-26b-a4b-it": {
+   "quiz": 0.9833333333333333,
+   "valid": 1.0,
+   "passed": true
+  },
+  "adaption:glm-5.2": {
+   "quiz": 1.0,
+   "valid": 0.9801754385964913,
+   "passed": true
+  }
+ },
+ "passed": [
+  "adaption:gemma-4-31b-it",
+  "adaption:gemma-4-26b-a4b-it",
+  "adaption:glm-5.2"
+ ]
+}

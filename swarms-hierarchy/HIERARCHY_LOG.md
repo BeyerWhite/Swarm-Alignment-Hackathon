@@ -99,3 +99,15 @@ Amendments are numbered H-A1, H-A2, …
   `hier_prereg_freeze_v3_superseded.json`).
 - 13:17 phase 2 queued last: waiter pid 76724 (log `scratch/hier_q2.log`) waits for Couzin queue 4 (88551), the tournament launcher (28137) and any paced job, then runs `hier_q2.sh 500` (G6, then the G5 gate; the owner's cap is 500 since 26 Nov). Its command line contains neither `queue[N].sh` nor `_q[N].sh`.
 - 2026-12-06 16:44 reboot killed the waiter (76724) and the queues ahead of it; relaunched 16:47 in the same order: Couzin queue 4 (pid 1466, resumed F4a 16:59), tournament launcher (1493), this study's phase-2 waiter (1508).
+
+## 2026-12-11 — G6 done, G5 gate passed, G5 launched
+
+- `hier_q2.sh 500` started 2026-12-10 04:07 (after tournament queue 2; the safety-test runner had stopped at its own
+  T4 quiz), G6 kernels → freeze (`hier_g6_freeze.json`, sha256 ef46bd8a…) → G6 populations → `hier_eval_g6.json` →
+  G5 gate; done 11:56. Ledger 196.47 → 206.43 (G6 ≈ 9.7, gate ≈ 0.3).
+- G6 (Holm): D1a significant (discretion widens the fit gap in following, +0.058 [0.029, 0.088]; mostly GLM-5.2);
+  D1b, D2 (both mixes), D3, D4 not. Drift control −0.24 (p = 0.075): no drift, phase-1 base kept. Following drops
+  from about 0.97 to 0.90–0.93 with discretion, output does not recover. Forecast coverage 14 of 32.
+- G5 gate: all three models pass (quiz 1.00 / 0.98 / 1.00; valid 0.996 / 1.000 / 0.980). Pilots (c = 1, h = 0.25)
+  solved 105–131 cases against the benchmark 128; Gemma-31B asks a lot and learns little, Gemma-26B and GLM learn more.
+- Gate inspected; `hier_q3.sh 500` launched 2026-12-11 13:37 (account idle), log `scratch/hier_q3.log`.
