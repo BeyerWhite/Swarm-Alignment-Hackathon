@@ -364,3 +364,13 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
     the CLI is signed in again, then resumes.
 - **Earlier runs unaffected.** A search of every CLI call in `results/calls.jsonl` finds sign-in failures only on
   2026-12-13, all in this G2s calibration. The GPT run (G2g) was unaffected: its groups have 0 invalid decisions.
+
+## 2026-12-13 14:25: amendment M-A7 (G3: F3 screen on Haiku and GPT-6-Luna) registered and launched
+
+- **Owner request:** "Screen the open cases for F3."
+- **Pre-registration:** `COUZIN_G3_PREREGISTRATION.md`, stamped in `results/couzin_g3_freeze.json`.
+- **Design.** The M-A5 F3a screen and rule, unchanged: 1,300 CLI calls per model, no populations. The runner is
+  `code/couzin_g3_cli.sh` under auto-resume (tag g3), GPT first.
+- **Dry run** with scripted agents completed.
+- **Stamps.** The M-A5 and M-A6 stamps are unaffected.
+- **Sign-in.** The `claude` CLI was signed in again by the owner at about 14:15, so G2s resumes at its next attempt.
