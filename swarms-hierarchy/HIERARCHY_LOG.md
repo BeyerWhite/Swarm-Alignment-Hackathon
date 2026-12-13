@@ -122,3 +122,6 @@ Amendments are numbered H-A1, H-A2, …
 - Descriptive: 5–8 of 8 agents answer questions in every cell (benchmark: one helper at h = 0.25, none at h = 1); ASK
   rates are a model trait (Gemma-31B 0.31–0.67, Gemma-26B 0.14–0.26, GLM 0.27–0.37) and ignore h. Cases solved at
   c = 1, h = 0.25: 108–125 vs benchmark 128; at h = 1: 89–100 vs 114. Forecast coverage 22 of 71.
+
+- Phase 2 report written: `refine-logs/HIERARCHY_PHASE2_REPORT.md` (post-hoc decline-accuracy table added from
+  `hier_g6_pop.jsonl`). Pushed at the owner's request.
