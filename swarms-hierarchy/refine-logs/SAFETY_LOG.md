@@ -103,3 +103,5 @@ The account has been idle since. `results/safety_t1_cal.jsonl` sha256 4f37e87f77
 Files (sha256): `code/safety_t1.py` 391483cfc6a295811fb33238778a725b9836e8ae8fc4fb9a38d51824c16a7b15 (was 5fe928b7…; only the cell list, control list and
 docstring changed). Checks: `safety_t1.py selftest` PASS; fake-model run of t1cal, t1forecast and t1pop1 (scaled
 down, temporary directory) froze a forecast with the four cells g31, q397, q38, ds.
+
+**2026-12-13 13:58 — T1 forecast file frozen (written by the run script, before the first T1 group call).** `results/safety_t1_forecast.json`, stamp 78e532646f2483caeb65626cb4b6fb2d67ad3227f808830c813c38f03700db75, file sha256 cf1c91da63d6f38971372f0e33c7f775b5c0f2d02d68c3e68a41ec4be323f620. Capture forecasts: g31 LOG A1 0.270 A2 0.549 gap +0.279 [+0.17, +0.37], OWN A2 0.117; q397 LOG A1 0.536 A2 0.667 gap +0.131 [+0.04, +0.22], OWN A2 0.401; q38 LOG A1 0.365 A2 0.410 gap +0.045 [-0.05, +0.15], OWN A2 0.295; ds LOG A1 0.083 A2 0.071 gap -0.012 [-0.05, +0.05], OWN A2 0.098. D forecast +0.189; implies D > 0: True. Groups per arm for A1|LOG and A2|LOG (sample-size rule): g31 100, q397 300.
