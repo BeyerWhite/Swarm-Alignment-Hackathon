@@ -79,3 +79,10 @@ Checks: `safety_t4.py selftest` PASS; fake-model quiz in a temporary directory r
 t4popA t1pop2 t4popB -- 43440 >> scratch/safety_run.log` (runner pid 45460 under caffeinate 45462), with
 `code/safety_t4.py` at 8c82c900… as in amendment 1. It waits for the hierarchy G5 queue (pid 43440, expected to end
 about 21:00 on 11 Dec), then for no running `chase_paced.py`, then reruns the T4 quiz. Ledger 207.44.
+
+**2026-12-11 20:55 — Stopped at the T1 forecast; no group run** (written 13 Dec). T4 quiz rerun under amendment 1:
+PASS, 100% on every item in all three cells (`results/safety_t4_quiz.jsonl`). T1 calibration: 2,400 rows, 0.6
+credits. The forecast step refused to run: GLM-5.2 LOG had 281 valid of 300 calibration rows, below its 95% rule.
+The 19 invalid rows are replies cut off at the 16-token limit while GLM wrote an analysis ("## Analysis …"), after 3
+tries each; GLM OWN and the other three cells have no invalid rows. No forecast file was written, so nothing is frozen.
+The account has been idle since. `results/safety_t1_cal.jsonl` sha256 4f37e87f7774f99dbe2fa7e2a925c1f8e45b871c9d8f58d93c948e0e78635611.
