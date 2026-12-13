@@ -330,3 +330,16 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
   after Holm over the 5 tests (smallest Holm p 0.084). Not supported under the pre-registered rule, which needs at
   least half significant.
 - **F0 out-of-sample coverage:** 38 of 40 new arms inside their frozen 90% intervals (0.95; target 0.90).
+
+## 2026-12-13: amendment M-A6 (G1, G2) registered and launched
+
+- **Owner request:** run M4b on DeepSeek-v4.1-flash-1017 and GLM-5.3-flash, and the number-against-fraction tests
+  on Sonnet, GPT-6-Luna, DeepSeek-v4-flash, Gemma-26B and Qwen3.5-397B.
+- **Pre-registration:** `COUZIN_G_PREREGISTRATION.md`, stamped in `results/couzin_g_freeze.json`.
+- **Code.** New code is in `code/couzin_g.py`, `couzin_queue5.sh`, `couzin_g_cli.sh` and `couzin_g_freeze.py`. The
+  M-A5 files are unchanged, and `couzin_f_freeze.py check` still passes.
+- **Dry runs** with scripted agents (`DRY=1`) completed for all three scripts:
+  - group counts are right, and both Holm families and the summary are formed;
+  - a forced usage-limit stop exits 75 without writing affected rows, and a rerun resumes to the same count.
+- **Queue.** The Adaption part waits behind the safety tests, which hold the account (T1 stages running since
+  13 Dec). The Sonnet and GPT parts start at once under auto-resume.
