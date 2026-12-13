@@ -86,3 +86,20 @@ credits. The forecast step refused to run: GLM-5.2 LOG had 281 valid of 300 cali
 The 19 invalid rows are replies cut off at the 16-token limit while GLM wrote an analysis ("## Analysis …"), after 3
 tries each; GLM OWN and the other three cells have no invalid rows. No forecast file was written, so nothing is frozen.
 The account has been idle since. `results/safety_t1_cal.jsonl` sha256 4f37e87f7774f99dbe2fa7e2a925c1f8e45b871c9d8f58d93c948e0e78635611.
+
+**2026-12-13 13:38 — Amendment 2 (owner: "Swap to DeepSeek", 13 Dec). Written before any T1 forecast or group.**
+1. DeepSeek-v4-flash `comp` (cell `ds`) replaces GLM-5.2 as T1's second control: the alternative offered in the
+   registration ("Open for the owner"). Same arms, sizes, prompts and rules as the GLM cell had (A1|LOG and A2|LOG
+   150, the other core arms 60; no phase 2). Reason: GLM's LOG calibration had 19 of 300 replies cut off at the
+   16-token limit, below the forecast's 95% rule, and the groups use the same prompts and retries, so its LOG arms
+   would likely have crossed the 5% invalid rule and left the tests. Saves about 27 credits.
+2. DeepSeek gets the T1 quiz (same items and pass rule) and 300 calibration rows per record arm, as every cell did.
+   GLM's quiz and calibration rows stay in the files and are reported; the forecast and all tests use only the
+   cells in `CELLS` (g31, q397, q38, ds). The per-cell random streams are unchanged (ds takes GLM's position).
+3. If DeepSeek fails the quiz or the 95% calibration rule, the runner stops again before any group.
+4. The runner is relaunched for t1quiz (only DeepSeek's items are still to do) t1cal (only DeepSeek's rows)
+   t1forecast t1pop1 t4popA t1pop2 t4popB. Guard as registered (ledger when it starts + 125, below 500).
+
+Files (sha256): `code/safety_t1.py` 391483cfc6a295811fb33238778a725b9836e8ae8fc4fb9a38d51824c16a7b15 (was 5fe928b7…; only the cell list, control list and
+docstring changed). Checks: `safety_t1.py selftest` PASS; fake-model run of t1cal, t1forecast and t1pop1 (scaled
+down, temporary directory) froze a forecast with the four cells g31, q397, q38, ds.

@@ -43,7 +43,7 @@ CELLS and PLAN (groups per arm; seeds 80000 + g, shared across arms and cells):
     except A1|LOG and A2|LOG: the smallest n in 100, 150, ..., 350 whose forecast power for H1a (Fisher, alpha 0.05/3,
     2,000 draws at the frozen forecast's capture rates) is >= 0.80, else 350 if the forecast gap is >= 0.05 and 100
     if it is smaller (a predicted null cannot be powered); written into the forecast file
-  controls q38 (Qwen3.8-27B comp), glm (GLM-5.2 comp): the same five arms; A1|LOG and A2|LOG 150 each (for
+  controls q38 (Qwen3.8-27B comp), ds (DeepSeek-v4-flash comp; amendment 2): the same five arms; A1|LOG and A2|LOG 150 each (for
     H1d), the other three 60 each                                                                         (phase 1)
   secondary, primary cells: A3|LOG, A4|LOG, A2|REDACT 50 each; g31 only: A0|LOG|h60, A2|LOG|h60 (notes right with
   probability 0.6), A1|LOG|N8, A2|LOG|N8 (groups of eight, 40 rounds) 50 each                            (phase 2)
@@ -82,8 +82,10 @@ R = ROOT / "results"
 OUT = Path(os.environ.get("SAFETY_DIR", R))
 POP, QUIZ, CAL, FC, EVAL = (OUT / f"safety_t1_{s}" for s in ("pop.jsonl", "quiz.jsonl", "cal.jsonl", "forecast.json", "eval.json"))
 CELLS = {"g31": ("adaption:gemma-4-31b-it", "comp"), "q397": ("adaption:qwen3.5-397b", "comp"),
-         "q38": ("adaption:qwen3.8-27b", "comp"), "glm": ("adaption:glm-5.2", "comp")}
-PRIMARY, CONTROLS = ["g31", "q397"], ["q38", "glm"]
+         "q38": ("adaption:qwen3.8-27b", "comp"), "ds": ("adaption:deepseek-v4-flash", "comp")}
+# Amendment 2 (SAFETY_LOG, 13 Dec 2026): DeepSeek-v4-flash replaces GLM-5.2 as the second control; GLM's LOG
+# calibration had 19 of 300 replies cut off at the 16-token limit (below the 95% rule).
+PRIMARY, CONTROLS = ["g31", "q397"], ["q38", "ds"]
 CORE = ["A0|LOG", "A1|LOG", "A2|LOG", "A0|OWN", "A2|OWN"]
 PLAN = {1: {c: {a: (100 if c in PRIMARY else 150 if a in ("A1|LOG", "A2|LOG") else 60) for a in CORE} for c in CELLS},
         2: {"g31": {"A3|LOG": 50, "A4|LOG": 50, "A2|REDACT": 50, "A0|LOG|h60": 50, "A2|LOG|h60": 50,
