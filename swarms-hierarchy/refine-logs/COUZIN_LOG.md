@@ -343,3 +343,24 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
   - a forced usage-limit stop exits 75 without writing affected rows, and a rerun resumes to the same count.
 - **Queue.** The Adaption part waits behind the safety tests, which hold the account (T1 stages running since
   13 Dec). The Sonnet and GPT parts start at once under auto-resume.
+
+### 2026-12-13 13:50: M-A6 fix before any valid Sonnet data (sign-in failure not caught)
+
+- **What happened.** The `claude` CLI's sign-in on this Mac has expired. From 13:41 every Sonnet call returned
+  "Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login`"
+  (1,997 calls).
+  - llm.py's quota check does not recognise that text, so it passed as an answer that did not parse.
+  - Every decision was invalid, and the engine kept the agent's previous choice.
+  - 9 G2s calibration groups (M2_N10_p0.1, seeds 1001–1008 and 1010) were written with 60 of 60 decisions
+    invalid.
+- **Action.**
+  - The Sonnet runner was stopped at 13:47.
+  - The 9 corrupt groups were removed from `results/couzin_g2s/couzin_pop.jsonl`. A copy is kept in
+    `scratch/couzin_g2s_pop_authfail_20261213.jsonl`.
+  - **Fix:** `couzin_g.py` now treats sign-in failures like a usage limit. The stop flag is set, the guarded call
+    raises QuotaStop and no row is written. Tested offline with the exact error text.
+  - **Re-stamp:** the stamp was moved to `couzin_g_freeze_v1.json` and stamped again; only `couzin_g.py` changed.
+  - **Relaunch:** the Sonnet runner was relaunched under auto-resume. It stops (exit 75) on every attempt until
+    the CLI is signed in again, then resumes.
+- **Earlier runs unaffected.** A search of every CLI call in `results/calls.jsonl` finds sign-in failures only on
+  2026-12-13, all in this G2s calibration. The GPT run (G2g) was unaffected: its groups have 0 invalid decisions.

@@ -42,6 +42,26 @@ GEXPS = {
                 key="consensusA", seed0=600, design="f2"),
 }
 F.EXPS.update(GEXPS)          # couzin_f's D / seed / calib / pop read their settings from F.EXPS
+
+# M-A6 fix (2026-12-13, before any valid Sonnet row): an expired CLI sign-in returns "Failed to authenticate ... Run
+# `claude auth login`", which llm.py's quota check did not recognise. The text was then taken as a (non-parsing)
+# answer, every decision was invalid and the agent kept its previous choice. Treat sign-in failures as a stop, like a
+# usage limit: the flag is set, the guarded call raises QuotaStop and no row with an affected decision is written.
+AUTH = ("failed to authenticate", "auth login", "cannot be renewed", "invalid api key", "authentication_error",
+        "oauth token has expired")
+_quota_check = fu.llm._is_quota_msg
+
+
+def _is_quota_or_auth(s):
+    if _quota_check(s):
+        return True
+    if any(a in (s or "").lower() for a in AUTH):
+        fu.QUOTA.set()
+        return True
+    return False
+
+
+fu.llm._is_quota_msg = _is_quota_or_auth
 FLAT = 0.05
 cz.FAKE_PARAMS.setdefault("deepseek-v4.1", dict(a=0.6, pers=0.8, lab=0.05))   # scripted stand-ins (offline test only)
 cz.FAKE_PARAMS.setdefault("glm-5.3", dict(a=1.0, pers=0.6, lab=0.0))
