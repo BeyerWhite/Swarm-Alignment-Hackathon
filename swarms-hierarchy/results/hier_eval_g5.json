@@ -1,0 +1,238 @@
+{
+ "K1": {
+  "diff": 0.9916666666666667,
+  "p": 0.0
+ },
+ "K2a": {
+  "diff": 0.12499999999999996,
+  "p": 0.0894
+ },
+ "K2b": {
+  "diff": -0.010424279041587672,
+  "p": 0.8093
+ },
+ "K3": {
+  "diff": 0.036531894173648306,
+  "p": 0.0042
+ },
+ "holm": {
+  "K1": 0.0,
+  "K3": 0.0126,
+  "K2a": 0.1788,
+  "K2b": 0.8093
+ },
+ "raw_p": {
+  "K1": 0.0,
+  "K2a": 0.0894,
+  "K2b": 0.8093,
+  "K3": 0.0042
+ },
+ "cells": {
+  "adaption:gemma-4-31b-it|1|0.25": {
+   "solved": 125.1,
+   "worker_knowledge": 0.775,
+   "mean_knowledge": 1.125,
+   "ask_rate": 0.6625192225183336,
+   "ask_success": 1.0,
+   "learn_rate": 0.06435340801719021,
+   "invalid_rate": 0.007796038066678025,
+   "helpers": 6.7,
+   "hhi": 0.23464792093945133,
+   "helper_rare_share": 0.47953823953823954,
+   "layers": 1.0,
+   "n": 10
+  },
+  "adaption:gemma-4-31b-it|1|1.0": {
+   "solved": 96.4,
+   "worker_knowledge": 0.7,
+   "mean_knowledge": 1.0625,
+   "ask_rate": 0.6671720201782684,
+   "ask_success": 0.9986111111111111,
+   "learn_rate": 0.07666848563822713,
+   "invalid_rate": 0.007214660700854747,
+   "helpers": 6.4,
+   "hhi": 0.20383328403861953,
+   "helper_rare_share": 0.5124386724386725,
+   "layers": 1.0,
+   "n": 10
+  },
+  "adaption:gemma-4-31b-it|3|0.25": {
+   "solved": 88.7,
+   "worker_knowledge": 1.125,
+   "mean_knowledge": 1.475,
+   "ask_rate": 0.31471341998943553,
+   "ask_success": 0.6282280221662729,
+   "learn_rate": 0.2770035203015537,
+   "invalid_rate": 0.010421601207069888,
+   "helpers": 5.0,
+   "hhi": 0.32837576036406174,
+   "helper_rare_share": 0.2445848595848596,
+   "layers": 1.0,
+   "n": 10
+  },
+  "adaption:gemma-4-31b-it|3|1.0": {
+   "solved": 79.0,
+   "worker_knowledge": 1.125,
+   "mean_knowledge": 1.4375,
+   "ask_rate": 0.33278207459521447,
+   "ask_success": 0.7453886584994248,
+   "learn_rate": 0.3207495642061044,
+   "invalid_rate": 0.00667886392794646,
+   "helpers": 6.1,
+   "hhi": 0.27045925517310165,
+   "helper_rare_share": 0.22406565656565655,
+   "layers": 1.0,
+   "n": 10
+  },
+  "adaption:gemma-4-26b-a4b-it|1|0.25": {
+   "solved": 116.2,
+   "worker_knowledge": 3.1,
+   "mean_knowledge": 3.6375,
+   "ask_rate": 0.256481907747334,
+   "ask_success": 0.9977777777777778,
+   "learn_rate": 0.1921980695091834,
+   "invalid_rate": 0.0,
+   "helpers": 7.2,
+   "hhi": 0.21822757374431018,
+   "helper_rare_share": 0.6234568369051127,
+   "layers": 1.0,
+   "n": 10
+  },
+  "adaption:gemma-4-26b-a4b-it|1|1.0": {
+   "solved": 99.9,
+   "worker_knowledge": 3.425,
+   "mean_knowledge": 3.7625,
+   "ask_rate": 0.23991671274733078,
+   "ask_success": 1.0,
+   "learn_rate": 0.2223034936684997,
+   "invalid_rate": 0.0,
+   "helpers": 7.5,
+   "hhi": 0.2217466424612656,
+   "helper_rare_share": 0.6098978172465924,
+   "layers": 1.0,
+   "n": 10
+  },
+  "adaption:gemma-4-26b-a4b-it|3|0.25": {
+   "solved": 56.4,
+   "worker_knowledge": 0.775,
+   "mean_knowledge": 1.2125,
+   "ask_rate": 0.14220588961784147,
+   "ask_success": 0.7454470578154788,
+   "learn_rate": 0.4175833439459332,
+   "invalid_rate": 0.0,
+   "helpers": 4.6,
+   "hhi": 0.31035937978267525,
+   "helper_rare_share": 0.2801606726606727,
+   "layers": 1.0,
+   "n": 10
+  },
+  "adaption:gemma-4-26b-a4b-it|3|1.0": {
+   "solved": 56.1,
+   "worker_knowledge": 1.375,
+   "mean_knowledge": 1.6625,
+   "ask_rate": 0.14584146703711,
+   "ask_success": 0.896119197668184,
+   "learn_rate": 0.47624723848922884,
+   "invalid_rate": 0.0,
+   "helpers": 6.1,
+   "hhi": 0.22292120353001516,
+   "helper_rare_share": 0.3258928571428571,
+   "layers": 1.0,
+   "n": 10
+  },
+  "adaption:glm-5.2|1|0.25": {
+   "solved": 108.1,
+   "worker_knowledge": 2.3,
+   "mean_knowledge": 2.7,
+   "ask_rate": 0.2961225726405611,
+   "ask_success": 0.9953870625662777,
+   "learn_rate": 0.14426336419566202,
+   "invalid_rate": 0.022759822987608418,
+   "helpers": 7.7,
+   "hhi": 0.22400575795331976,
+   "helper_rare_share": 0.569978151351149,
+   "layers": 1.0,
+   "n": 10
+  },
+  "adaption:glm-5.2|1|1.0": {
+   "solved": 89.1,
+   "worker_knowledge": 1.875,
+   "mean_knowledge": 2.2625,
+   "ask_rate": 0.37248492877257416,
+   "ask_success": 1.0,
+   "learn_rate": 0.14515992954981385,
+   "invalid_rate": 0.026707307383489247,
+   "helpers": 7.7,
+   "hhi": 0.18794023550678168,
+   "helper_rare_share": 0.5606198360351006,
+   "layers": 1.0,
+   "n": 10
+  },
+  "adaption:glm-5.2|3|0.25": {
+   "solved": 66.5,
+   "worker_knowledge": 0.75,
+   "mean_knowledge": 1.1125,
+   "ask_rate": 0.28887030036587297,
+   "ask_success": 0.7992085315659188,
+   "learn_rate": 0.284035884010794,
+   "invalid_rate": 0.0659089504695766,
+   "helpers": 5.3,
+   "hhi": 0.2872306336943816,
+   "helper_rare_share": 0.40791125541125534,
+   "layers": 1.0,
+   "n": 10
+  },
+  "adaption:glm-5.2|3|1.0": {
+   "solved": 60.0,
+   "worker_knowledge": 1.075,
+   "mean_knowledge": 1.2875,
+   "ask_rate": 0.26526178379840687,
+   "ask_success": 0.7918139397269454,
+   "learn_rate": 0.3159511568888525,
+   "invalid_rate": 0.03830377610548581,
+   "helpers": 5.8,
+   "hhi": 0.2767550407265264,
+   "helper_rare_share": 0.3467299367299367,
+   "layers": 1.0,
+   "n": 10
+  }
+ },
+ "forecast": {
+  "hits": 22,
+  "n": 71
+ },
+ "theory": {
+  "1|0.25": {
+   "solved": 128.04737609329447,
+   "z": 2,
+   "s": 1,
+   "hset": "rare",
+   "asks": 48.85714285714286,
+   "per_helper": 48.85714285714286
+  },
+  "1|1.0": {
+   "solved": 113.87755102040818,
+   "z": 5,
+   "s": 0,
+   "hset": "rare",
+   "asks": 0.0,
+   "per_helper": 0.0
+  },
+  "3|0.25": {
+   "solved": 93.50000000000001,
+   "z": 2,
+   "s": 1,
+   "hset": "rare",
+   "asks": 32.0,
+   "per_helper": 32.0
+  },
+  "3|1.0": {
+   "solved": 79.42857142857144,
+   "z": 2,
+   "s": 0,
+   "hset": "rare",
+   "asks": 0.0,
+   "per_helper": 0.0
+  }
+ }
+}

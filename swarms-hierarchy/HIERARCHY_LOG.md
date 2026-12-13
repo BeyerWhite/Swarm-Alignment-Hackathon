@@ -111,3 +111,14 @@ Amendments are numbered H-A1, H-A2, …
 - G5 gate: all three models pass (quiz 1.00 / 0.98 / 1.00; valid 0.996 / 1.000 / 0.980). Pilots (c = 1, h = 0.25)
   solved 105–131 cases against the benchmark 128; Gemma-31B asks a lot and learns little, Gemma-26B and GLM learn more.
 - Gate inspected; `hier_q3.sh 500` launched 2026-12-11 13:37 (account idle), log `scratch/hier_q3.log`.
+
+## 2026-12-13 — G5 done; phase 2 complete
+
+- `hier_q3.sh 500`: kernel 13:37–14:07 (freeze `hier_g5_freeze.json`, sha256 03572f5c…), 120 populations 14:07–20:00 on
+  2026-12-11, evaluation `results/hier_eval_g5.json`. Ledger 206.43 → 211.54 (G5 ≈ 5.1). Phase 2 total ≈ 15.1 credits.
+- Holm: K1 significant (worker knowledge +0.99 types at c = 1 vs c = 3, p < 0.001); K3 significant (answered questions
+  more concentrated at h = 0.25, HHI +0.037, Holm 0.013); K2a (+0.13 types at h = 1, Holm 0.18) and K2b (ASK rate does
+  not fall when helping is costly, −0.01, Holm 0.81) not.
+- Descriptive: 5–8 of 8 agents answer questions in every cell (benchmark: one helper at h = 0.25, none at h = 1); ASK
+  rates are a model trait (Gemma-31B 0.31–0.67, Gemma-26B 0.14–0.26, GLM 0.27–0.37) and ignore h. Cases solved at
+  c = 1, h = 0.25: 108–125 vs benchmark 128; at h = 1: 89–100 vs 114. Forecast coverage 22 of 71.
