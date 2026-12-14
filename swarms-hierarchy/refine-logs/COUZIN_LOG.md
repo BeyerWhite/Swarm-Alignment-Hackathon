@@ -390,3 +390,13 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
   no flagged rows in g2s, g2g, g3h, g3g.
 - **G2 family Holm** is final only after queue 5 adds DeepSeek, Gemma-26B and Qwen3.5-397B. Queue 5 still waits for
   the safety tests.
+
+## 2026-12-14 18:40 — M-A8 (G4) drafted, not launched
+
+- Owner: "Draft the amendment" (F3b-style run on the G3-eligible models). Draft in
+  `refine-logs/COUZIN_G4_PREREGISTRATION.md`; code `code/couzin_g4.py`, `code/couzin_g4_cli.sh`,
+  `code/couzin_g4_freeze.py`.
+- Design: F3b arms (M4 sim n_u 0/12/24, obs 12/24, reference 4 strong vs 7 strong) × 24 groups on Haiku (weak 0.5,
+  strong = commitment) and GPT-6-Luna (weak 0.1, strong 2); new M2c calibration × 8; F0 forecast seed 2030.
+- Dry runs (DRY=1) of g4g and g4h pass, including commitment as the strong level in populations.
+- Not stamped and not launched: waits for the owner's go-ahead. M-A5/M-A6/M-A7 stamps still check.
