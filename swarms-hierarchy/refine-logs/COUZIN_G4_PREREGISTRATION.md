@@ -1,13 +1,13 @@
 # Couzin study, amendment M-A8 — G4: the F3b design on Claude Haiku and GPT-6-Luna: pre-registration
 
-**Status: draft, 2026-12-14. Not stamped, not launched.** It is frozen by `code/couzin_g4_freeze.py stamp` before any
-G4 call, and runs only after the owner's go-ahead. Code: `code/couzin_g4.py` and `code/couzin_g4_cli.sh`. They reuse
+Frozen before any G4 call (stamp `results/couzin_g4_freeze.json`; `code/couzin_g4_freeze.py check`). Owner go-ahead
+2026-12-14: "Stamp and launch". Code: `code/couzin_g4.py` and `code/couzin_g4_cli.sh`. They reuse
 `couzin_f.py` (M-A5), `couzin_g.py` (M-A6) and `couzin_g3.py` (M-A7) unchanged, so those amendments' stamps still
 check.
 
-## 0. Owner decision (2026-12-14)
+## 0. Owner decisions (2026-12-14)
 
-"Draft the amendment" — an F3b-style run on the two models that G3 (M-A7) found eligible.
+"Draft the amendment", then "Stamp and launch" — an F3b-style run on the two models that G3 (M-A7) found eligible.
 
 **Why.** F3 asks Couzin's central question with agents that really are strong and weak: does a strongly committed
 minority dictate to a weakly committed majority (P4), and do uninformed agents hand control back to the majority?

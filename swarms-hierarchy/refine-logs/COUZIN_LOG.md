@@ -400,3 +400,14 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
   strong = commitment) and GPT-6-Luna (weak 0.1, strong 2); new M2c calibration × 8; F0 forecast seed 2030.
 - Dry runs (DRY=1) of g4g and g4h pass, including commitment as the strong level in populations.
 - Not stamped and not launched: waits for the owner's go-ahead. M-A5/M-A6/M-A7 stamps still check.
+
+## 2026-12-14 18:45 — M-A8 (G4) stamped and launched
+
+- Owner: "Stamp and launch". Pre-registration status line updated, then stamped (`results/couzin_g4_freeze.json`,
+  18:31:52); check passes. M-A5/M-A6/M-A7 stamps still check.
+- Launched side by side at 18:31:59 (launchers 63733 g4g, 63734 g4h):
+  `COUZIN_G4_EXP=<exp> nohup caffeinate -i bash code/couzin_autoresume.sh <exp> code/couzin_g4_cli.sh`.
+- First checks: GPT and Haiku calibration groups (seeds 1001–1008) at the G3 levels, 0 invalid decisions. Haiku's
+  forecast frozen 18:39:14, before its first population group: P(minority wins) at n_u 0 = 0.96 [0.83, 1.00];
+  forecast change n_u 0→24 −0.42 (sim), −0.84 (obs); reference 0.00. Haiku's commitment agents get the commitment
+  prompt in populations and reply with a site label.
