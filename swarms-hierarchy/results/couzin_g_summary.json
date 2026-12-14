@@ -1,0 +1,31 @@
+{
+ "experiments": [
+  "g2g",
+  "g2s"
+ ],
+ "G1": {},
+ "G2": {
+  "g2s|claude:sonnet|F1a_reject_fraction": {
+   "p": 0.18352475121349643,
+   "p_holm": 0.36704950242699286
+  },
+  "g2g|gpt:gpt-6-luna|F1a_reject_fraction": {
+   "p": 0.9962923888574484,
+   "p_holm": 0.9962923888574484
+  }
+ },
+ "G2_count": {
+  "fraction_rejected_after_holm": 0,
+  "models": 2
+ },
+ "F0_out_of_sample_coverage_G": {
+  "inside": 8,
+  "arms": 10,
+  "rate": 0.8
+ },
+ "F0_out_of_sample_coverage_F_and_G": {
+  "inside": 46,
+  "arms": 50,
+  "rate": 0.92
+ }
+}

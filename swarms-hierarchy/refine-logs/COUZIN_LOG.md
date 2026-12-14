@@ -374,3 +374,19 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
 - **Dry run** with scripted agents completed.
 - **Stamps.** The M-A5 and M-A6 stamps are unaffected.
 - **Sign-in.** The `claude` CLI was signed in again by the owner at about 14:15, so G2s resumes at its next attempt.
+
+## 2026-12-14 16:10 — G3, G2s, G2g complete (M-A6/M-A7 CLI parts)
+
+- **G3 F3a screen (M-A7), done 13 Dec 18:30.** Both open cases are eligible under the frozen rule.
+  - Haiku: weak 0.5 (follow 4-of-5 = 1.0), strong = commitment only (stay at 0 of 5 = 1.0; at ω 20/60 only 0.68/0.65).
+  - GPT-6-Luna: weak 0.1 (follow = 0.55, just over 0.5), strong 2 (stay = 0.92).
+  - An F3b-style run needs a new amendment and the owner's go-ahead.
+- **G2g GPT-6-Luna (number vs fraction), done 13 Dec 22:50.** 5 × 30 groups. b_n = 0.49 (F1b p = 0.026), b_N = −1.59
+  (90% CI −2.16 to −1.02); F1a z = −2.68, p = 0.996: fraction not rejected; group size hurts the minority more than a
+  fixed fraction predicts. F0 coverage 3/5 (N = 40 cells over-forecast: observed 0.03 vs 0.29 and 0.40).
+- **G2s Sonnet, done 14 Dec 10:12** (many plan-limit waits). b_n = 0.85 (F1b p = 0.0001), b_N = −0.58 (90% CI −0.96 to
+  −0.21); F1a p = 0.18 (Holm 0.37 over the two models so far). F0 coverage 5/5.
+- **Data check.** No auth-failure replies after the 13 Dec 13:xx incident (all 2,029 in that hour, removed groups);
+  no flagged rows in g2s, g2g, g3h, g3g.
+- **G2 family Holm** is final only after queue 5 adds DeepSeek, Gemma-26B and Qwen3.5-397B. Queue 5 still waits for
+  the safety tests.
