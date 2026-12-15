@@ -134,3 +134,8 @@ Files (sha256): `code/safety_t1.py` e1e19d6ab33adf125d9f4f3ccaf0269485218397a6f0
 adds DROPPED / TESTED, sets the control list, and recomputes H1d's forecast D). Checks: `safety_t1.py selftest`
 PASS; fake-model run of t1cal, t1forecast, t1pop1 and eval (scaled down, temporary directory) produces H1d over the
 three tested cells.
+
+**2026-12-15 18:21 — Runner replaced.** New runner `nohup caffeinate -i bash scratch/safety_run.sh 500 t1pop1 t4popA
+t1pop2 t4popB -- 63913` (pid 88848 under caffeinate 88850) started 18:20; the old runner's group process (4019)
+was stopped at 18:21 (old runner exit 143 at T1 phase 1). 819 groups on file, last line intact. The new runner
+resumed T1 phase 1 at 18:21 with 1,266 groups to run; rate back at 48 calls a minute. Its Adaption cap is 344.5.
