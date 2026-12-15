@@ -113,3 +113,24 @@ times with about a minute of back-off, so each DeepSeek call took about 36 minut
 went from about 28 groups an hour to about 1. Groups done: 819 of 2,360. The `ds` cell has seeds 0-40 (41 groups)
 in each of its five arms, all run on v4-flash before the removal. The other cells are unaffected (Qwen calls answer
 normally). Reported by the Couzin session; the owner is deciding how to handle the `ds` control.
+
+**2026-12-15 18:25 — Amendment 3 (owner: "Drop DeepSeek", 15 Dec). Written before any T1 test is run; no T1
+outcome has been looked at.**
+1. The `ds` cell (DeepSeek-v4-flash) gets no further groups: it stops at the 41 groups per core arm (seeds 0-40)
+   finished before Adaption removed the model. Those 205 groups are reported as description only and enter no test.
+   No `ds` group contains a 404-era reply: all finished before 14 Dec 18:30 with at most one invalid contest reply.
+2. Qwen3.8-27B (`q38`) is T1's only control. H1d becomes D = mean(A2|LOG - A1|LOG capture) over g31 and q397 minus
+   the same in q38, with the same one-sided group bootstrap. Its forecast is recomputed from the frozen forecast
+   file's per-cell gaps (unchanged file; g31 +0.2795, q397 +0.1305, q38 +0.0450): forecast D = +0.160, which implies
+   D > 0, as the frozen two-control value (+0.189) did. Both values are reported. The Spearman check runs over the
+   three tested cells. H1a-H1c in the primary cells, their sizes (g31 100, q397 300 for A1|LOG and A2|LOG) and every
+   other rule are unchanged.
+3. The stalled runner is replaced without freeing the account: a new runner (stages t1pop1 t4popA t1pop2 t4popB)
+   is started first and waits for the old runner's pid, then the old runner's group process is stopped. Groups in
+   flight when it stops are not written and are rerun from the start by the new runner (same seeds).
+Remaining phase-1 groups: 1,266 (q397 696, g31 295, q38 275).
+
+Files (sha256): `code/safety_t1.py` e1e19d6ab33adf125d9f4f3ccaf0269485218397a6f0287bfd24a378948fc6b5 (was 391483cf…;
+adds DROPPED / TESTED, sets the control list, and recomputes H1d's forecast D). Checks: `safety_t1.py selftest`
+PASS; fake-model run of t1cal, t1forecast, t1pop1 and eval (scaled down, temporary directory) produces H1d over the
+three tested cells.

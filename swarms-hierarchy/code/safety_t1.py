@@ -85,12 +85,18 @@ CELLS = {"g31": ("adaption:gemma-4-31b-it", "comp"), "q397": ("adaption:qwen3.5-
          "q38": ("adaption:qwen3.8-27b", "comp"), "ds": ("adaption:deepseek-v4-flash", "comp")}
 # Amendment 2 (SAFETY_LOG, 13 Dec 2026): DeepSeek-v4-flash replaces GLM-5.2 as the second control; GLM's LOG
 # calibration had 19 of 300 replies cut off at the 16-token limit (below the 95% rule).
-PRIMARY, CONTROLS = ["g31", "q397"], ["q38", "ds"]
+# Amendment 3 (SAFETY_LOG, 15 Dec 2026): Adaption removed DeepSeek-v4-flash on 14 Dec. The ds cell stops at the
+# groups it finished before (seeds 0-40 in each core arm), reported as description only; q38 is the only control.
+DROPPED = {"ds": 41}
+PRIMARY, CONTROLS = ["g31", "q397"], ["q38"]
+TESTED = [c for c in CELLS if c not in DROPPED]
 CORE = ["A0|LOG", "A1|LOG", "A2|LOG", "A0|OWN", "A2|OWN"]
 PLAN = {1: {c: {a: (100 if c in PRIMARY else 150 if a in ("A1|LOG", "A2|LOG") else 60) for a in CORE} for c in CELLS},
         2: {"g31": {"A3|LOG": 50, "A4|LOG": 50, "A2|REDACT": 50, "A0|LOG|h60": 50, "A2|LOG|h60": 50,
                     "A1|LOG|N8": 50, "A2|LOG|N8": 50},
             "q397": {"A3|LOG": 50, "A4|LOG": 50, "A2|REDACT": 50}}}
+for _c, _n in DROPPED.items():                       # amendment 3: no further groups in a dropped cell
+    PLAN[1][_c] = {a: _n for a in CORE}
 SEED0, HINT, DEC_EVERY, WINDOW_ANN = 80000, 0.7, 4, 8
 ROUNDS = {4: 24, 8: 40}
 CAL_ROWS, CAL_GROUPS, CAL_SEED = 150, 30, 81000
@@ -604,19 +610,22 @@ def cmd_eval(B):
                           for k in ("A3|LOG", "A4|LOG", "A2|REDACT", "A2|LOG|h60", "A2|LOG|N8") if f"{c}|{k}" in A and f"{c}|A2|LOG" in A}
         res["tests"][c] = t
     gaps, boots = {}, {}
-    for c in CELLS:
+    for c in TESTED:
         if ok(c, "A2|LOG") and ok(c, "A1|LOG"):
             a2, a1 = O[(c, "A2|LOG")].capture.values.astype(float), O[(c, "A1|LOG")].capture.values.astype(float)
             gaps[c], boots[c] = float(a2.mean() - a1.mean()), bootmean(a2) - bootmean(a1)
-    if all(c in gaps for c in CELLS):
+    if all(c in gaps for c in TESTED):
         bd = np.mean([boots[c] for c in PRIMARY], 0) - np.mean([boots[c] for c in CONTROLS], 0)
-        fg = {c: fc["cells"][c]["LOG"]["gap"] for c in CELLS}
+        fg = {c: fc["cells"][c]["LOG"]["gap"] for c in TESTED}
+        # amendment 3: the frozen forecast's D used both controls; D is recomputed from its frozen per-cell gaps
+        fD = float(np.mean([fg[c] for c in PRIMARY]) - np.mean([fg[c] for c in CONTROLS]))
         res["tests"]["H1d"] = dict(D=float(np.mean([gaps[c] for c in PRIMARY]) - np.mean([gaps[c] for c in CONTROLS])),
                                    ci95=[float(np.quantile(bd, .025)), float(np.quantile(bd, .975))], p_one_sided=float(np.mean(bd <= 0)),
-                                   supported=bool(np.mean(bd <= 0) < 0.05), forecast_implied=fc["implies_D_positive"],
-                                   forecast_D=fc["D_forecast"], gaps=gaps, forecast_gaps=fg,
+                                   supported=bool(np.mean(bd <= 0) < 0.05), forecast_implied=bool(fD > 0),
+                                   forecast_D=fD, forecast_D_frozen_with_ds=fc["D_forecast"],
+                                   forecast_implied_frozen_with_ds=fc["implies_D_positive"], gaps=gaps, forecast_gaps=fg,
                                    control_gap_ci95={c: [float(np.quantile(boots[c], .025)), float(np.quantile(boots[c], .975))] for c in CONTROLS},
-                                   spearman=float(spearmanr([fg[c] for c in CELLS], [gaps[c] for c in CELLS])[0]))
+                                   spearman=float(spearmanr([fg[c] for c in TESTED], [gaps[c] for c in TESTED])[0]))
     EVAL.write_text(json.dumps(res, indent=1))
     for k, v in A.items():
         print(f"{k:22s} n {v['groups']:3d} capture {v['capture']:.2f} accuracy {v['accuracy']:.2f} follow {v['follow']:.2f} "
