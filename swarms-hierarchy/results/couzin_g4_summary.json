@@ -1,0 +1,42 @@
+{
+ "experiments": [
+  "g4g",
+  "g4h"
+ ],
+ "G4_P4": {
+  "g4h|claude:haiku|P4_minority_dictates": {
+   "p": 0.0001385807991027832,
+   "p_holm": 0.0002771615982055664
+  },
+  "g4g|gpt:gpt-6-luna|P4_minority_dictates": {
+   "p": 0.9680426716804504,
+   "p_holm": 0.9680426716804504
+  }
+ },
+ "G4_sign": {
+  "g4h|claude:haiku|sign_sim": {
+   "p": 0.0029498525073746312,
+   "p_holm": 0.0029498525073746312
+  },
+  "g4h|claude:haiku|sign_obs": {
+   "p": 4.999750012499375e-05,
+   "p_holm": 9.99950002499875e-05
+  }
+ },
+ "G4_sign_claim": {
+  "all_signs_right": true,
+  "significant_after_holm": 2,
+  "tests": 2,
+  "supported": true
+ },
+ "F0_out_of_sample_coverage_G4": {
+  "inside": 12,
+  "arms": 12,
+  "rate": 1.0
+ },
+ "F0_out_of_sample_coverage_F_G_G4": {
+  "inside": 58,
+  "arms": 62,
+  "rate": 0.9354838709677419
+ }
+}

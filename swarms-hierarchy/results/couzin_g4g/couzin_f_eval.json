@@ -1,0 +1,110 @@
+{
+ "models": {
+  "gpt:gpt-6-luna": {
+   "omegas": [
+    0.1,
+    2.0
+   ],
+   "arms": {
+    "M4_sim_nu0": {
+     "groups": 24,
+     "planned": 24,
+     "obs": 0.3333333333333333,
+     "point": 0.4395,
+     "lo": 0.16666666666666666,
+     "hi": 0.7083333333333334,
+     "inside": true
+    },
+    "M4_sim_nu12": {
+     "groups": 24,
+     "planned": 24,
+     "obs": 0.5416666666666666,
+     "point": 0.487,
+     "lo": 0.20833333333333334,
+     "hi": 0.75,
+     "inside": true
+    },
+    "M4_sim_nu24": {
+     "groups": 24,
+     "planned": 24,
+     "obs": 0.5416666666666666,
+     "point": 0.48725,
+     "lo": 0.20833333333333334,
+     "hi": 0.75,
+     "inside": true
+    },
+    "M4_obs_nu12": {
+     "groups": 24,
+     "planned": 24,
+     "obs": 0.20833333333333334,
+     "point": 0.482,
+     "lo": 0.20833333333333334,
+     "hi": 0.75,
+     "inside": true
+    },
+    "M4_obs_nu24": {
+     "groups": 24,
+     "planned": 24,
+     "obs": 0.3333333333333333,
+     "point": 0.48025,
+     "lo": 0.20833333333333334,
+     "hi": 0.75,
+     "inside": true
+    },
+    "M4ref_sim_nu0": {
+     "groups": 24,
+     "planned": 24,
+     "obs": 0.0,
+     "point": 0.0035,
+     "lo": 0.0,
+     "hi": 0.041666666666666664,
+     "inside": true
+    }
+   },
+   "coverage": "6/6",
+   "complete": true,
+   "tests": {
+    "P4_minority_dictates": {
+     "rate": 0.3333333333333333,
+     "wins": 8,
+     "groups": 24,
+     "p": 0.9680426716804504
+    },
+    "sign_sim": {
+     "forecast_change": 0.047750000000000015,
+     "observed": {
+      "0": 0.3333333333333333,
+      "12": 0.5416666666666666,
+      "24": 0.5416666666666666
+     },
+     "status": "flat forecast: coverage is the test"
+    },
+    "sign_obs": {
+     "forecast_change": 0.04075000000000001,
+     "observed": {
+      "0": 0.3333333333333333,
+      "12": 0.20833333333333334,
+      "24": 0.3333333333333333
+     },
+     "status": "flat forecast: coverage is the test"
+    },
+    "H6_majority_restored": {
+     "rate": 0.2708333333333333,
+     "upper95": 0.3864490067310994,
+     "supported": true
+    }
+   },
+   "reference_4strong_vs_7strong": {
+    "rate": 0.0,
+    "groups": 24
+   },
+   "main_levels_M4b": {
+    "M4b_sim_nu0": 0.0,
+    "M4b_sim_nu12": 0.25,
+    "M4b_sim_nu24": 0.375,
+    "M4b_obs_nu12": 0.25,
+    "M4b_obs_nu24": 0.2916666666666667
+   }
+  }
+ }
+}

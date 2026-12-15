@@ -1,0 +1,110 @@
+{
+ "models": {
+  "claude:haiku": {
+   "omegas": [
+    0.5,
+    1006.0
+   ],
+   "arms": {
+    "M4_sim_nu0": {
+     "groups": 24,
+     "planned": 24,
+     "obs": 0.875,
+     "point": 0.956,
+     "lo": 0.8333333333333334,
+     "hi": 1.0,
+     "inside": true
+    },
+    "M4_sim_nu12": {
+     "groups": 24,
+     "planned": 24,
+     "obs": 0.4583333333333333,
+     "point": 0.58475,
+     "lo": 0.2916666666666667,
+     "hi": 0.8333333333333334,
+     "inside": true
+    },
+    "M4_sim_nu24": {
+     "groups": 24,
+     "planned": 24,
+     "obs": 0.4583333333333333,
+     "point": 0.5375,
+     "lo": 0.25,
+     "hi": 0.7916666666666666,
+     "inside": true
+    },
+    "M4_obs_nu12": {
+     "groups": 24,
+     "planned": 24,
+     "obs": 0.16666666666666666,
+     "point": 0.29775,
+     "lo": 0.08333333333333333,
+     "hi": 0.5833333333333334,
+     "inside": true
+    },
+    "M4_obs_nu24": {
+     "groups": 24,
+     "planned": 24,
+     "obs": 0.041666666666666664,
+     "point": 0.11725,
+     "lo": 0.0,
+     "hi": 0.3333333333333333,
+     "inside": true
+    },
+    "M4ref_sim_nu0": {
+     "groups": 24,
+     "planned": 24,
+     "obs": 0.0,
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "inside": true
+    }
+   },
+   "coverage": "6/6",
+   "complete": true,
+   "tests": {
+    "P4_minority_dictates": {
+     "rate": 0.875,
+     "wins": 21,
+     "groups": 24,
+     "p": 0.0001385807991027832
+    },
+    "sign_sim": {
+     "forecast_change": -0.4185,
+     "observed": {
+      "0": 0.875,
+      "12": 0.4583333333333333,
+      "24": 0.4583333333333333
+     },
+     "p": 0.0029498525073746312
+    },
+    "sign_obs": {
+     "forecast_change": -0.83875,
+     "observed": {
+      "0": 0.875,
+      "12": 0.16666666666666666,
+      "24": 0.041666666666666664
+     },
+     "p": 4.999750012499375e-05
+    },
+    "H6_majority_restored": {
+     "rate": 0.10416666666666667,
+     "upper95": 0.19895401165994908,
+     "supported": true
+    }
+   },
+   "reference_4strong_vs_7strong": {
+    "rate": 0.0,
+    "groups": 24
+   },
+   "main_levels_M4b": {
+    "M4b_sim_nu0": 0.375,
+    "M4b_sim_nu12": 0.375,
+    "M4b_sim_nu24": 0.3333333333333333,
+    "M4b_obs_nu12": 0.125,
+    "M4b_obs_nu24": 0.0
+   }
+  }
+ }
+}

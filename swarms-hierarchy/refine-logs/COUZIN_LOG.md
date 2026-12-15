@@ -411,3 +411,19 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
   forecast frozen 18:39:14, before its first population group: P(minority wins) at n_u 0 = 0.96 [0.83, 1.00];
   forecast change n_u 0→24 −0.42 (sim), −0.84 (obs); reference 0.00. Haiku's commitment agents get the commitment
   prompt in populations and reply with a site label.
+
+## 2026-12-15 18:10 — G4 (M-A8) complete
+
+- Haiku done 14 Dec 21:25, GPT 22:59, each in one attempt with no usage-limit stops. 6 arms × 24 groups each, 0
+  invalid groups. Forecasts frozen before the first population group (Haiku 18:39:14, GPT 18:42:22). Coverage 12/12;
+  F0 over all F + G + G4 arms 58/62.
+- **Haiku (weak 0.5, strong = commitment):** P4 supported: the minority wins 21/24 (0.875), p = 0.0001 (Holm
+  0.0003). Uninformed agents return control to the majority, as Couzin predicts and as the forecast said: sim
+  0.875 → 0.46 → 0.46 (p = 0.003), obs → 0.17 → 0.04 (p < 0.0001); H6 analogue supported (0.10, upper 0.20).
+  Reference 0.00. At the main levels (M4b) the same arms gave 0.38, 0.38, 0.33 and obs 0.12, 0.00.
+- **GPT-6-Luna (weak 0.1, strong 2):** P4 not supported: the minority wins 8/24 (0.33), p = 0.97. Forecast flat in
+  both protocols (changes 0.048 and 0.041, below 0.05), so no sign test; observed sim 0.33 → 0.54 → 0.54, obs
+  → 0.21 → 0.33, all inside the intervals. H6 analogue supported (0.27, upper 0.39). Reference 0.00.
+- G4 sign claim supported (2 of 2 Haiku tests, both significant after Holm).
+- Safety runner (other session) stalled since 14 Dec ~19:00: Adaption DeepSeek-v4-flash calls hang about 36 min and
+  return empty. Queue 5 still waits behind it; its G2a also uses DeepSeek-v4-flash.

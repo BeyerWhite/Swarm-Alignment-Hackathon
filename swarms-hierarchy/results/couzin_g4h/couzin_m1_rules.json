@@ -1,0 +1,24 @@
+{
+ "omega": {
+  "claude:haiku": {
+   "weak": 0.5,
+   "strong": 1006.0,
+   "flags": [
+    "G3 rule"
+   ],
+   "main": {
+    "weak": 0.5,
+    "strong": 6.0
+   }
+  }
+ },
+ "nonlinearity": {
+  "claude:haiku": {
+   "a": 4.716479934692406,
+   "beta": 0.33980715803394546,
+   "c": -0.08441871851941977,
+   "contrast": 0.09999999999999998,
+   "n": 480
+  }
+ }
+}
