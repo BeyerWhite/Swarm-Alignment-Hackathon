@@ -427,3 +427,15 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
 - G4 sign claim supported (2 of 2 Haiku tests, both significant after Holm).
 - Safety runner (other session) stalled since 14 Dec ~19:00: Adaption DeepSeek-v4-flash calls hang about 36 min and
   return empty. Queue 5 still waits behind it; its G2a also uses DeepSeek-v4-flash.
+
+## 2026-12-15 18:20 — M-A9: deepseek-v4-flash removed by Adaption; G2a DeepSeek → g2d on DeepSeek-v4.1; queue 5 → queue 6
+
+- Chase session (15 Dec): Adaption returns 404 "Model not found" for deepseek-v4-flash and has dropped it from the
+  model list; llm.py's 40 retries made each call an empty reply after about 36 min (the safety-runner stall).
+- Owner: "Use DeepSeek-v4.1". Amendment `refine-logs/COUZIN_G2D_AMENDMENT.md`; code `code/couzin_g2d.py`,
+  `code/couzin_queue6.sh`, `code/couzin_g2d_freeze.py`. G2a now runs on Gemma-26B and Qwen3.5-397B; new g2d runs
+  DeepSeek-v4.1-flash-1017, seeded from G1, if it passes the G1 gate. Family G2 = five models.
+- Queue 6 dry run (DRY=1) passed; stamped 18:17:16. M-A6, M-A8 and main stamps still check.
+- Queue 5 (pid 64282 and its caffeinate 64288; waiting, no call made, no g1/g2a folder yet) stopped by pid at
+  18:17. Queue 6 launched: `COUZIN_BUDGET=40 nohup caffeinate -i bash code/couzin_launch.sh 6 500`
+  (launcher pid 88731), log `scratch/couzin_queue6.log`. It waits for the safety tests as queue 5 did.
