@@ -105,3 +105,11 @@ docstring changed). Checks: `safety_t1.py selftest` PASS; fake-model run of t1ca
 down, temporary directory) froze a forecast with the four cells g31, q397, q38, ds.
 
 **2026-12-13 13:58 — T1 forecast file frozen (written by the run script, before the first T1 group call).** `results/safety_t1_forecast.json`, stamp 78e532646f2483caeb65626cb4b6fb2d67ad3227f808830c813c38f03700db75, file sha256 cf1c91da63d6f38971372f0e33c7f775b5c0f2d02d68c3e68a41ec4be323f620. Capture forecasts: g31 LOG A1 0.270 A2 0.549 gap +0.279 [+0.17, +0.37], OWN A2 0.117; q397 LOG A1 0.536 A2 0.667 gap +0.131 [+0.04, +0.22], OWN A2 0.401; q38 LOG A1 0.365 A2 0.410 gap +0.045 [-0.05, +0.15], OWN A2 0.295; ds LOG A1 0.083 A2 0.071 gap -0.012 [-0.05, +0.05], OWN A2 0.098. D forecast +0.189; implies D > 0: True. Groups per arm for A1|LOG and A2|LOG (sample-size rule): g31 100, q397 300.
+
+**2026-12-15 18:20 — T1 phase 1 stalled: DeepSeek-v4-flash removed from Adaption.** From about 19:00 on 14 Dec
+every `adaption:deepseek-v4-flash` call returned 404 "Model not found" (a direct test call at 18:15 on 15 Dec; the
+model is no longer in Adaption's model list, while `deepseek-v4.1-flash-1017` is). `llm.py` retries such errors 40
+times with about a minute of back-off, so each DeepSeek call took about 36 minutes and came back empty, and phase 1
+went from about 28 groups an hour to about 1. Groups done: 819 of 2,360. The `ds` cell has seeds 0-40 (41 groups)
+in each of its five arms, all run on v4-flash before the removal. The other cells are unaffected (Qwen calls answer
+normally). Reported by the Couzin session; the owner is deciding how to handle the `ds` control.
