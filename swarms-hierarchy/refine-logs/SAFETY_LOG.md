@@ -139,3 +139,11 @@ three tested cells.
 t1pop2 t4popB -- 63913` (pid 88848 under caffeinate 88850) started 18:20; the old runner's group process (4019)
 was stopped at 18:21 (old runner exit 143 at T1 phase 1). 819 groups on file, last line intact. The new runner
 resumed T1 phase 1 at 18:21 with 1,266 groups to run; rate back at 48 calls a minute. Its Adaption cap is 344.5.
+
+**2026-12-17 15:35 — T1 phase 1 stalled again: Qwen3.8-27B removed from Adaption.** From about 15:00 on 16 Dec
+every `adaption:qwen3.8-27b` call returned 404 "Model not found" (direct test call 17 Dec 15:33; the model is no
+longer in Adaption's model list). As with DeepSeek, each call took about 36 minutes and came back empty; the run
+did 5 groups in the last 12 hours. Groups on file: 1,473; none written since the restart has an invalid reply.
+`q38` on file: A0|LOG, A0|OWN, A2|OWN complete at 60; A1|LOG 90 and A2|LOG 89 of the planned 150. Primary cells:
+g31 91 of 100 per arm; q397 91 (A2|OWN 90) of 100, A1|LOG and A2|LOG 91 of 300. T4's three models (Qwen3.5-397B,
+Gemma-4-26B, Gemma-4-31B) still answer. The owner is deciding how to handle the control.
