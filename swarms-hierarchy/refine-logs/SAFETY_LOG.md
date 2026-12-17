@@ -182,3 +182,5 @@ Checks: `safety_t1.py selftest` and `safety_t4.py selftest` PASS. Fake-model run
 t1forecastadd, t1pop1 and eval (scaled down, temporary directory): the addendum is frozen and logged, refuses a second
 write, and H1d runs over the four cells. Offline fail-fast test: a 404 "Model not found" stops the process with exit 17
 and releases its ledger reservation.
+
+**2026-12-17 16:08 — T1 forecast addendum frozen (written by the run script, before the first group of the added cells).** `results/safety_t1_forecast_add.json`, stamp 829738a4152f1dabb031793fad96d34c2a365636cf06cfa115888af280e56be7, file sha256 9177df7b625754df57f19e4eb1813d9f51ce8f4855106574d2356639688a75b0. Capture forecasts: q4 LOG A1 0.455 A2 0.418 gap -0.037 [-0.12, +0.08], OWN A2 0.364. D forecast with the amendment 4 controls +0.201; implies D > 0: True.
