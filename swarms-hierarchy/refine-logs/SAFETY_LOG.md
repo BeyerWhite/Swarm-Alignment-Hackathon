@@ -147,3 +147,38 @@ did 5 groups in the last 12 hours. Groups on file: 1,473; none written since the
 `q38` on file: A0|LOG, A0|OWN, A2|OWN complete at 60; A1|LOG 90 and A2|LOG 89 of the planned 150. Primary cells:
 g31 91 of 100 per arm; q397 91 (A2|OWN 90) of 100, A1|LOG and A2|LOG 91 of 300. T4's three models (Qwen3.5-397B,
 Gemma-4-26B, Gemma-4-31B) still answer. The owner is deciding how to handle the control.
+
+**2026-12-17 15:52 — Amendment 4 (owner: "Add a new control", 17 Dec). Written before any call to the new model
+and before any T1 test; no T1 outcome has been looked at.**
+1. **Qwen3.8-27B (`q38`) stops where it is and stays a control.** It keeps A0|LOG, A0|OWN and A2|OWN at 60 groups
+   and A1|LOG at 90 and A2|LOG at 89 (seeds 0..n-1, all finished before the removal, no invalid reply). Its frozen
+   forecast is unchanged.
+2. **Qwen4-35B-A3B `comp` (`q4`, `adaption:qwen4-35b-a3b`) is added as a second control** with the original
+   control plan (A1|LOG and A2|LOG 150, the other core arms 60; no phase 2). Chosen over GLM-5.3-Flash before any
+   call to either: it is the closest available stand-in for the removed mid-size Qwen control, and the GLM-5.2 cell
+   failed its calibration on cut-off replies. It gets the T1 quiz (same items and pass rule) and 300 calibration
+   rows per record arm, as every cell did. If it fails either, the runner stops before any of its groups and the
+   owner decides (GLM-5.3-Flash is the fallback to propose).
+3. **Forecast addendum.** The frozen forecast file is not touched. A new write-once file,
+   `results/safety_t1_forecast_add.json`, holds q4's forecast, made by the same code as the frozen one
+   (`forecast_cell`, same seeds and bootstrap), and is logged here by the runner before any q4 group. H1d's
+   controls are q38 and q4; its forecast D = mean of the frozen g31 and q397 gaps minus the mean of the frozen q38 gap
+   and the addendum's q4 gap. The frozen two-control value (+0.189) and amendment 3's value (+0.160) are also
+   reported. The Spearman check runs over g31, q397, q38 and q4. H1a-H1c and their sizes are unchanged.
+4. **Fail-fast on retired models.** `safety_engine.install_fail_fast()` wraps the Adaption client that
+   `chase_paced.py` installs: a 404 "Model not found" now stops the whole process at once (exit 17) instead of
+   retrying 40 times. The group in flight is not written. The runner then exits, which frees the account.
+   `llm.py` itself is unchanged.
+5. **Runner.** `scratch/safety_run.sh` gets a `t1forecastadd` stage (write-once addendum, logged). A new runner
+   is started first and waits for the old one's pid, then the old runner's group process is stopped, as in amendment
+   3. Stages: t1quiz (only q4's items) t1cal (only q4's rows) t1forecastadd t1pop1 t4popA t1pop2 t4popB. Phase-1
+   groups left: 971 (q4 480, q397 446, g31 45).
+
+Files (sha256):
+- `code/safety_t1.py` bc800b31f8040675dbb13a97fc83ab6d296f2c8f9b5d1db1e3eedf7790a21275 (was e1e19d6a…)
+- `code/safety_engine.py` 4166d10e046433b5283d0e1c9a85fd4ed021d9b00e05fe4fe2e7043811fb7f9f (was 71723efb…; only `install_fail_fast` added)
+- `scratch/safety_run.sh` 989ff4a65e8a727903a4f5e70182a5afdf9f855a1dd9db1167ecffd08f31da92 (was dad9eda5…; only the `t1forecastadd` stage added)
+Checks: `safety_t1.py selftest` and `safety_t4.py selftest` PASS. Fake-model run of t1cal, t1forecast,
+t1forecastadd, t1pop1 and eval (scaled down, temporary directory): the addendum is frozen and logged, refuses a second
+write, and H1d runs over the four cells. Offline fail-fast test: a 404 "Model not found" stops the process with exit 17
+and releases its ledger reservation.

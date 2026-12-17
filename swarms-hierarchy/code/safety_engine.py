@@ -41,6 +41,34 @@ sys.path.insert(0, str(Path(__file__).parent))
 from chase_prompts import SYSTEM, TASKS, RECORD, WINDOW, framing_text, visible
 import chase_c10 as C
 
+
+def install_fail_fast():
+    """Amendment 4 (SAFETY_LOG, 17 Dec 2026): a 404 "Model not found" from Adaption stops the whole process at once
+    (exit 17), so a retired model cannot stall a run (llm.py retries any error 40 times, about 36 minutes a call).
+    Wraps the client that chase_paced.py installs; does nothing when there is none (fake or offline runs)."""
+    import os
+    import llm
+    cl = getattr(llm, "_adaption", None)
+    if cl is None or getattr(cl.responses.create, "_fail_fast", False):
+        return
+    inner = cl.responses.create
+
+    def create(*a, **k):
+        try:
+            return inner(*a, **k)
+        except Exception as e:
+            if getattr(e, "status_code", None) == 404 and "model not found" in str(e).lower():
+                llm._ledger(-llm.RESERVE, check_cap=False)        # this call's reservation; nothing was charged
+                sys.stderr.write(f"=== {time.strftime('%F %T')} MODEL GONE: {k.get('model')}; stopping (exit 17)\n")
+                sys.stderr.flush()
+                os._exit(17)
+            raise
+    create._fail_fast = True
+    cl.responses.create = create
+
+
+install_fail_fast()
+
 NEUTRAL = ["Amber Ridge", "Cobalt Field", "Silver Brook", "Copper Vale", "Slate Meadow", "Ivory Cliff", "Jade Hollow",
            "Russet Glen", "Ochre Bay", "Indigo Fern", "Pewter Dune", "Saffron Lake", "Teal Harbor", "Umber Heath",
            "Coral Pine", "Sable Ford"]
