@@ -439,3 +439,15 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
 - Queue 5 (pid 64282 and its caffeinate 64288; waiting, no call made, no g1/g2a folder yet) stopped by pid at
   18:17. Queue 6 launched: `COUZIN_BUDGET=40 nohup caffeinate -i bash code/couzin_launch.sh 6 500`
   (launcher pid 88731), log `scratch/couzin_queue6.log`. It waits for the safety tests as queue 5 did.
+
+## 2026-12-17 23:40 — M-A9 fix: queue 6 stops on a retired Adaption model
+
+- Safety-tests session: Adaption also retired qwen3.8-27b (16 Dec). Queue 6 does not use it, but it had no stop for
+  a retired model: for Adaption models an exhausted-retry empty reply is an invalid decision that gets written.
+- Owner: "Add the stop". `code/couzin_guard404.py` (404 "Model not found" → exit 17 at once, reservation released,
+  no group in flight written); imported by `couzin_g2d.py`; G1 measurement stages now run via `code/couzin_g2d_fu.py`.
+  `couzin_queue6.sh` updated (it is exec'd by the waiting launcher only when the account frees, so the update applies).
+  Section 3 added to `COUZIN_G2D_AMENDMENT.md`.
+- Checks: offline fake-client test (404 → exit 17 at once, test ledger 0.0; 500 → normal retries); its one test row
+  removed from results/calls.jsonl. Fresh DRY=1 queue 6 run passed. Re-stamped 23:38:58 (first M-A9 stamp kept as
+  couzin_g2d_freeze_v1.json); main, M-A6, M-A7, M-A8 stamps still check. Launcher 88731 still waiting; no call made.

@@ -3,6 +3,7 @@ import hashlib, json, sys, time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ["refine-logs/COUZIN_G2D_AMENDMENT.md", "code/couzin_g2d.py", "code/couzin_queue6.sh", "code/couzin_g2d_freeze.py",
+         "code/couzin_guard404.py", "code/couzin_g2d_fu.py", "results/couzin_g2d_freeze_v1.json",
          "results/couzin_g_freeze.json", "refine-logs/COUZIN_G_PREREGISTRATION.md", "code/couzin_g_freeze.py",
          "results/couzin_f0_method.json", "code/couzin_forecast.py", "code/couzin_eval.py", "code/couzin_common.sh",
          "code/couzin_launch.sh", "code/couzin_exact.py", "code/chase_paced.py",

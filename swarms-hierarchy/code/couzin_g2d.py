@@ -7,7 +7,8 @@ Reuses couzin_g.py (M-A6) and couzin_f.py (M-A5) unchanged; changes are made at 
   - g2d  results/couzin_g2d  DeepSeek-v4.1-flash-1017   F2 design: 5 cells x 30 groups (seeds 601-630), seeded from
          results/couzin_g1 (M0 gate, M1 kernel, omega rules and the G1 M2c calibration groups) plus new
          M2_N10_p0.1 calibration groups x 12;
-  - summary: family G2 is formed over g2a, g2d, g2s and g2g (five models).
+  - summary: family G2 is formed over g2a, g2d, g2s and g2g (five models);
+  - fix (17 Dec): a 404 "Model not found" from Adaption ends the process at once (exit 17; couzin_guard404.py).
 Stages: seed | calib | forecast | pop | eval   (python couzin_g2d.py <exp> <stage> [--model m]);  all summary
 """
 import argparse, json, os, sys
@@ -19,6 +20,7 @@ import couzin_g as G            # sign-in stop, G experiments, G forecast / eval
 import couzin_f as F
 import couzin_followup as fu
 import couzin as cz
+import couzin_guard404      # noqa: F401  (M-A9 fix, 17 Dec: stop at once on a retired Adaption model)
 
 RES, ROOT = F.RES, F.ROOT
 G.GEXPS["g2a"]["models"] = [F.G26, F.Q397]            # deepseek-v4-flash no longer exists on Adaption

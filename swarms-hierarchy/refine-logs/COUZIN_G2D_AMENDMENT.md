@@ -42,3 +42,25 @@ so the M-A6 stamp still checks; the changes are made at run time in `couzin_g2d.
 - **Size and cost:** unchanged in size (about 109,000 calls, about 38 h at 48 per minute), with DeepSeek-v4.1's
   price in place of DeepSeek-v4's.
 - **Offline check:** a `DRY=1` run of queue 6 with scripted agents completed before the stamp (2026-12-15).
+
+## 3. Fix (2026-12-17, before any queue 6 call): stop on a retired model
+
+- **Why.** Adaption also retired `qwen3.8-27b` (16 Dec; reported by the safety-tests session). For a retired model
+  every request fails with 404 "Model not found". `llm.py` retries that 40 times (about 36 minutes) and returns an
+  empty reply. For Adaption models the Couzin engine counts an empty reply as an invalid decision (the agent keeps its
+  previous choice) and writes the group, so a model retired during queue 6 would have slowed the queue to a crawl
+  and written biased groups. (The CLI models already stop on an empty reply.)
+- **Owner decision:** "Add the stop".
+- **Rule.** A 404 "Model not found" from Adaption ends the stage's process at once with exit 17, releasing the call's
+  ledger reservation; the group in flight is not written (groups are appended only after all their decisions). Queue
+  6 then stops (`fail 17`), and the case goes to the owner. This is the safety tests' amendment-4 rule. Design, tests
+  and other stop rules are unchanged.
+- **Code.** `code/couzin_guard404.py` wraps the Adaption client that `chase_paced.py` installs; `couzin_g2d.py`
+  imports it, and the G1 measurement stages run through `code/couzin_g2d_fu.py` (which installs it, then runs
+  `couzin_followup.py` unchanged). `couzin_queue6.sh` calls `couzin_g2d_fu` instead of `couzin_followup`.
+  `llm.py`, `chase_paced.py` and every M-A5/M-A6 file are unchanged.
+- **Checks.** Offline test with a fake client: a 404 "Model not found" ended the process at once with exit 17 and
+  released its reservation; a 500 error still went through the normal retries. A `DRY=1` run of queue 6 passed.
+- **Re-stamp.** The first M-A9 stamp is kept as `results/couzin_g2d_freeze_v1.json`; the new stamp covers the new
+  files. Queue 6's launcher (waiting since 15 Dec, no call made) execs `couzin_queue6.sh` only when the account is
+  free, so it runs the updated script.

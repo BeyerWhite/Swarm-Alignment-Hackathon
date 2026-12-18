@@ -8,6 +8,8 @@
 # an idle account. Guards: ledger + estimate < cap - 1; study spend + estimate <= COUZIN_BUDGET (40). Each estimate is
 # planned calls x the model's measured price (median of its last 500 non-reasoning ledger entries) x 1.5; a model
 # with no price yet is charged 7 credits per 10,000 calls (above every price seen).
+# Fix (17 Dec): every stage stops at once on a retired Adaption model (404 "Model not found": exit 17, no group in
+# flight written; couzin_guard404.py), and the queue then stops.
 # Launch: COUZIN_BUDGET=40 nohup caffeinate -i bash code/couzin_launch.sh 6 500 > scratch/couzin_queue6.log 2>&1 &
 cd "$(dirname "$0")/.." || exit 1
 export COUZIN_BUDGET=${COUZIN_BUDGET:-40}
@@ -25,7 +27,7 @@ DS41=adaption:deepseek-v4.1-flash-1017; GLM53=adaption:glm-5.3-flash
 G26=adaption:gemma-4-26b-a4b-it; Q397=adaption:qwen3.5-397b       # deepseek-v4-flash removed by Adaption (M-A9)
 G1R=$([ "$DRY" = 1 ] && echo "$PWD/scratch/couzin_g1_dry" || echo "$PWD/results/couzin_g1"); mkdir -p "$G1R"
 run() { echo "=== $(date '+%F %T') $*"; $P couzin_g2d "$@" < /dev/null || fail $?; }
-fu() { echo "=== $(date '+%F %T') followup $*"; COUZIN_RESULTS=$G1R $P couzin_followup "$@" < /dev/null || fail $?; }
+fu() { echo "=== $(date '+%F %T') followup $*"; COUZIN_RESULTS=$G1R $P couzin_g2d_fu "$@" < /dev/null || fail $?; }
 price() {   # model calls -> credit estimate
   [ "$DRY" = 1 ] && { echo 0; return; }
   $PY - "$MAIN/results/adaption_spend.jsonl" "${1#adaption:}" "$2" <<'PYEOF'
