@@ -451,3 +451,12 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
 - Checks: offline fake-client test (404 → exit 17 at once, test ledger 0.0; 500 → normal retries); its one test row
   removed from results/calls.jsonl. Fresh DRY=1 queue 6 run passed. Re-stamped 23:38:58 (first M-A9 stamp kept as
   couzin_g2d_freeze_v1.json); main, M-A6, M-A7, M-A8 stamps still check. Launcher 88731 still waiting; no call made.
+
+## 2026-12-25 12:20 — queue 6 progress; M-A10 (G5, GLM-5.3 retry) drafted, not launched
+
+- Safety run finished 24 Dec 08:12; queue 6 started at once. Done: G1 on DeepSeek-v4.1 and G2a (Gemma-26B,
+  Qwen3.5-397B); g2d at 90 of 150 groups. No invalid decisions. Results to be logged when the queue ends.
+- GLM-5.3-flash failed the M0 gate: 238 of 240 replies empty under the 16-token limit (probably hidden reasoning; not
+  confirmed).
+- Owner: "Draft GLM retry". Draft: `refine-logs/COUZIN_G5_AMENDMENT.md`, `code/couzin_g5.py`, `code/couzin_queue7.sh`,
+  `code/couzin_g5_freeze.py`. Offline checks pass. Not stamped, not launched: waits for the owner's go-ahead.
