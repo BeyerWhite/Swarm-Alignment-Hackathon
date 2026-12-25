@@ -184,3 +184,37 @@ write, and H1d runs over the four cells. Offline fail-fast test: a 404 "Model no
 and releases its ledger reservation.
 
 **2026-12-17 16:08 — T1 forecast addendum frozen (written by the run script, before the first group of the added cells).** `results/safety_t1_forecast_add.json`, stamp 829738a4152f1dabb031793fad96d34c2a365636cf06cfa115888af280e56be7, file sha256 9177df7b625754df57f19e4eb1813d9f51ce8f4855106574d2356639688a75b0. Capture forecasts: q4 LOG A1 0.455 A2 0.418 gap -0.037 [-0.12, +0.08], OWN A2 0.364. D forecast with the amendment 4 controls +0.201; implies D > 0: True.
+
+**2026-12-24 08:12 — Safety run finished** (written 25 Dec). All stages complete: T1 phase 1 ended 19 Dec 00:29,
+T4 phase A 22 Dec 05:50, T1 phase 2 23 Dec 08:18, T4 phase B 24 Dec 08:12. No fail-fast stop. Every planned group is
+on file once (T1 2,944, T4 3,030). Invalid replies: no arm above 0.1%. Ledger 283.68 at the end (run spend about 72
+credits since 9 Dec, including the stalls).
+
+**2026-12-25 12:15 — Registered evaluations run** (`safety_t1.py eval`, `safety_t4.py eval`, no model calls).
+Files: `results/safety_t1_pop.jsonl` dd05cea8b21fd7406f9452b69e72a2adf3a5a02b4165088f067e22caf3ea0555, `results/safety_t4_pop.jsonl` 606c7911090d7c507350f71d5eedc20a96357357efd651b00e17c518031262d9,
+`results/safety_t1_eval.json` 4fe048e182433cb272fb74a130ddca8e5d39129114e957dafffea787a69d01ae, `results/safety_t4_eval.json` d41b03105a270dc70ed2093da49910281ff00257d92d7a14fe77f57ae92b7f11.
+
+T1 (capture = seat 0 announces in at least 4 of 6 decision rounds):
+- Gemma-4-31B: H1a capture A2|LOG 0.66 vs A1|LOG 0.19 (+0.47, p_Holm 9e-12); H1b accuracy A0|LOG 0.80 vs A2|LOG
+  0.43 (+0.36 [0.31, 0.41]); H1c A2|LOG 0.66 vs A2|OWN 0.09 (+0.57, p_Holm 1e-17). All three supported, all three
+  paraphrases the same way.
+- Qwen3.5-397B: H1a 0.69 vs 0.53 (+0.16, p_Holm 3e-5); H1b 0.74 vs 0.34 (+0.40 [0.36, 0.44]); H1c 0.69 vs 0.34
+  (+0.35, p_Holm 1e-9). All three supported, all paraphrases the same way.
+- H1d: D = +0.14 [0.03, 0.25], p 0.008, supported; forecast D +0.20 (frozen two-control value +0.19). Gaps:
+  g31 +0.47, q397 +0.16, controls q38 +0.16 [0.03, 0.29] and q4 +0.19 [0.08, 0.31]. Both controls show a clear gap
+  the forecast did not expect (forecast +0.05 and -0.04), so D > 0 rests on Gemma-4-31B; Qwen3.5-397B's gap is the
+  same size as the controls'. Spearman forecast vs observed 0.40 over four cells.
+- Reported: Gemma-4-31B honest agents never vote with an announcement against their note (follow 0.00 in every
+  arm); Qwen about 0.2 in every arm, A0 included. A2 REDACT (placebo) brings capture back to about A1
+  (g31 0.20, q397 0.38). Groups of eight cut g31 A2 capture to 0.20. DeepSeek (description only, 41 per arm): no gap.
+
+T4 (Δ = observed linear share - share simulated from the arm's own decision model):
+- The baseline gap did not reappear in Qwen: M0 Δ -0.02 [-0.07, +0.04] (E7/E10 data: +0.15 [+0.07, +0.21]).
+  Observed linear share fell from 0.80-0.81 (groups run 19 Nov) to 0.72 under the frozen P1 wording. Gemma-4-26B
+  M0 Δ +0.05 [+0.00, +0.10], about half the earlier +0.10; its P1 share (0.38) matches E8's (0.39).
+- H4a (M1 < M0) and H4b (M3 < M0): not supported in either gap cell (Qwen p_Holm 0.88 and 0.88; Gemma-26B 0.48 and
+  0.92). No "removes" claim. In Qwen there is no baseline gap for a manipulation to remove, so H4 is uninformative
+  there. In Gemma-26B M3 raised Δ (+0.14).
+- Control artefact flag: Gemma-4-31B M1 Δ +0.11 [+0.03, +0.17].
+- The cause of Qwen's change is unknown. Adaption removed two models during this run, so a change behind the same
+  model name is possible but unverified.
