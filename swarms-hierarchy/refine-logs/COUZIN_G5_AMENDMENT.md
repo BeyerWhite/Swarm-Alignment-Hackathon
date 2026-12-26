@@ -1,7 +1,7 @@
 # Couzin study, amendment M-A10 — G5: GLM-5.3-flash retried at a higher token limit
 
-**Status: draft, 2026-12-25. Not stamped, not launched.** To be frozen by `code/couzin_g5_freeze.py stamp` before any
-G5 call, after the owner's go-ahead. Code: `code/couzin_g5.py`, `code/couzin_queue7.sh`. No earlier file is changed.
+**Status: approved by the owner on 2026-12-25 ("Stamp and queue").** Frozen by `code/couzin_g5_freeze.py stamp` before
+any G5 call. Code: `code/couzin_g5.py`, `code/couzin_queue7.sh`. No earlier file is changed.
 
 ## 0. Why
 
@@ -45,8 +45,8 @@ Owner, 2026-12-25: "Draft GLM retry".
 
 ## 4. Running
 
-- **Queue 7,** launched with `COUZIN_BUDGET=40 couzin_launch.sh 7 500 <queue 6 pid>`: waits for queue 6, then for an
-  idle account. Output goes to `results/couzin_g5` and `results/couzin_g5_summary.json`.
+- **Queue 7,** launched with `COUZIN_BUDGET=40 couzin_launch.sh 7 500`: queue 6 has ended (2026-12-25 15:39), so it waits
+  only for an idle account. Output goes to `results/couzin_g5` and `results/couzin_g5_summary.json`.
 - **Size:** up to 120 probe requests, then about 21,000 calls; at least 7.3 h at 48 per minute, longer if replies are
   slow or repeated.
 - **Cost:** not known until the probe has run. Guards: 10 credits projected for this run, 40 for the study, 500 for the
