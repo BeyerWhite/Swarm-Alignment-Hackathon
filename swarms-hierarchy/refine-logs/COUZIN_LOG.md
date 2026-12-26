@@ -473,3 +473,16 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
 - **Forecast coverage:** G 28/30; F and G 66/70 (without G4's 12/12).
 - Ledger 288.84; study spend 12.71 credits.
 - Owner: "Stamp and queue". M-A10 stamped 19:58:39 and launched (guard 40 credits, cap 500), waiting for an idle account.
+
+## 2026-12-25 20:10 — G5 probe: no tested limit works; GLM-5.3 stays out of G1 (queue 7 stopped, exit 18)
+
+- **Parsed replies out of 40** (38 needed): 0 at 128 tokens, 9 at 512, 33 at 2,048. All 78 empty replies were cut off at
+  the limit; every reply that finished parsed.
+- **Cause confirmed:** GLM-5.3-flash reasons although reasoning is set to "none". Nearly all billed output is reasoning
+  tokens (e.g. 443 of 448). Finished replies at 2,048 used 112 to 2,019 tokens.
+- **Not only a parsing problem:** at 2,048, cut-offs fell in 4 of the 8 situations (5 of 5 parsed in the other four), so
+  dropping cut-off replies would bias the decisions.
+- **Cost:** 120 requests, 0.037 credits. At 2,048 the 21,000 calls would cost about 12 credits, 18 with the registered
+  1.5 margin, above the 10-credit stop.
+- By the registered rule GLM-5.3 stays out. No gate, kernel or population call was made. G1 is complete with
+  DeepSeek-v4.1 only.

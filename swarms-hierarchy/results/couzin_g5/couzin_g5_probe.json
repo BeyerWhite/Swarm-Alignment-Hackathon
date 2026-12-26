@@ -1,0 +1,32 @@
+{
+ "time": "2026-12-25 20:06:23",
+ "model": "adaption:glm-5.3-flash",
+ "limits": {
+  "128": {
+   "requests": 40,
+   "parsed": 0,
+   "empty": 40,
+   "mean_cost": 9.235e-05,
+   "mean_output_tokens": 128.0,
+   "max_output_tokens": 128
+  },
+  "512": {
+   "requests": 40,
+   "parsed": 9,
+   "empty": 31,
+   "mean_cost": 0.0002605,
+   "mean_output_tokens": 464.3,
+   "max_output_tokens": 512
+  },
+  "2048": {
+   "requests": 40,
+   "parsed": 33,
+   "empty": 7,
+   "mean_cost": 0.0005734,
+   "mean_output_tokens": 1090.1,
+   "max_output_tokens": 2048
+  }
+ },
+ "need": 38,
+ "chosen": null
+}
