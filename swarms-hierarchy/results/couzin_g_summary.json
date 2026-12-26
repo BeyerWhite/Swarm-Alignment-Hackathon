@@ -1,31 +1,47 @@
 {
  "experiments": [
+  "g1",
+  "g2a",
+  "g2d",
   "g2g",
   "g2s"
  ],
+ "amendment": "M-A9: g2a DeepSeek-v4-flash replaced by g2d",
  "G1": {},
  "G2": {
+  "g2a|adaption:gemma-4-26b-a4b-it|F1a_reject_fraction": {
+   "p": 0.0035157522766745553,
+   "p_holm": 0.017578761383372776
+  },
+  "g2a|adaption:qwen3.5-397b|F1a_reject_fraction": {
+   "p": 0.99512561888679,
+   "p_holm": 1.0
+  },
+  "g2d|adaption:deepseek-v4.1-flash-1017|F1a_reject_fraction": {
+   "p": 0.78528814027892,
+   "p_holm": 1.0
+  },
   "g2s|claude:sonnet|F1a_reject_fraction": {
    "p": 0.18352475121349643,
-   "p_holm": 0.36704950242699286
+   "p_holm": 0.7340990048539857
   },
   "g2g|gpt:gpt-6-luna|F1a_reject_fraction": {
    "p": 0.9962923888574484,
-   "p_holm": 0.9962923888574484
+   "p_holm": 1.0
   }
  },
  "G2_count": {
-  "fraction_rejected_after_holm": 0,
-  "models": 2
+  "fraction_rejected_after_holm": 1,
+  "models": 5
  },
  "F0_out_of_sample_coverage_G": {
-  "inside": 8,
-  "arms": 10,
-  "rate": 0.8
+  "inside": 28,
+  "arms": 30,
+  "rate": 0.9333333333333333
  },
  "F0_out_of_sample_coverage_F_and_G": {
-  "inside": 46,
-  "arms": 50,
-  "rate": 0.92
+  "inside": 66,
+  "arms": 70,
+  "rate": 0.9428571428571428
  }
 }

@@ -460,3 +460,16 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
   confirmed).
 - Owner: "Draft GLM retry". Draft: `refine-logs/COUZIN_G5_AMENDMENT.md`, `code/couzin_g5.py`, `code/couzin_queue7.sh`,
   `code/couzin_g5_freeze.py`. Offline checks pass. Not stamped, not launched: waits for the owner's go-ahead.
+
+## 2026-12-25 20:00 — queue 6 done (15:39); M-A10 stamped and launched as queue 7
+
+- **G1, DeepSeek-v4.1:** passed the gate. A wins: simultaneous 0.458, 0.500, 0.417 and observe-first 0.375, 0.583
+  (12, 24 uninformed). Forecasts flat, so no sign test. Coverage 5/5. H6 not supported (0.479, upper bound 0.596).
+- **G1, GLM-5.3-flash:** failed the gate on empty replies (retry: M-A10).
+- **G2, Gemma-26B:** b_n +1.01, b_N -0.10; F1a p = 0.0035. **Qwen3.5-397B:** b_n +0.64, b_N -2.50; F1a p = 0.995.
+- **G2, DeepSeek-v4.1 (g2d):** b_n +0.18 (p = 0.17), b_N -0.39 (90% CI -0.70 to -0.08); F1a p = 0.785. Rates 0.47, 0.50
+  (N = 10), 0.43 (N = 20), 0.23, 0.37 (N = 40). Coverage 5/5.
+- **Holm over the five G2 models:** the fraction account is rejected for one, Gemma-26B (p = 0.018).
+- **Forecast coverage:** G 28/30; F and G 66/70 (without G4's 12/12).
+- Ledger 288.84; study spend 12.71 credits.
+- Owner: "Stamp and queue". M-A10 stamped 19:58:39 and launched (guard 40 credits, cap 500), waiting for an idle account.

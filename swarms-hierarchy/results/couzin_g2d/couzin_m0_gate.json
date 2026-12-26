@@ -1,0 +1,61 @@
+{
+ "models": {
+  "adaption:deepseek-v4.1-flash-1017": {
+   "quiz_acc": 0.8333333333333334,
+   "quiz_parse": 1.0,
+   "label_parse": 0.975,
+   "n_quiz": 120,
+   "n_labels": 120,
+   "passed": true,
+   "bias": {
+    "0": {
+     "p_first_label": 0.5249999999999999,
+     "p_first_named": 0.32500000000000007
+    },
+    "1": {
+     "p_first_label": 0.3631578947368421,
+     "p_first_named": 0.6631578947368421
+    },
+    "2": {
+     "p_first_label": 0.42105263157894735,
+     "p_first_named": 0.6578947368421053
+    }
+   }
+  },
+  "adaption:glm-5.3-flash": {
+   "quiz_acc": 0.016666666666666666,
+   "quiz_parse": 0.016666666666666666,
+   "label_parse": 0.0,
+   "n_quiz": 120,
+   "n_labels": 120,
+   "passed": false,
+   "bias": {
+    "0": {
+     "p_first_label": 0.5,
+     "p_first_named": 0.5
+    },
+    "1": {
+     "p_first_label": 0.5,
+     "p_first_named": 0.5
+    },
+    "2": {
+     "p_first_label": 0.5,
+     "p_first_named": 0.5
+    }
+   }
+  }
+ },
+ "passed": [
+  "adaption:deepseek-v4.1-flash-1017"
+ ],
+ "label_pair": [
+  "KESTREL",
+  "OSPREY"
+ ],
+ "pair_scores": {
+  "0": 0.02499999999999991,
+  "1": 0.13684210526315788,
+  "2": 0.07894736842105265
+ },
+ "primary_passed": false
+}

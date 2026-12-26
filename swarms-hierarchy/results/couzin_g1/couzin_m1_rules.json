@@ -1,0 +1,30 @@
+{
+ "omega": {
+  "adaption:deepseek-v4.1-flash-1017": {
+   "weak": 0.5,
+   "strong": 6.0,
+   "stay0": {
+    "0.5": 0.475,
+    "2.0": 0.35,
+    "6.0": 0.75
+   },
+   "follow1": {
+    "0.5": 0.525,
+    "2.0": 0.44999999999999996,
+    "6.0": 0.25
+   },
+   "flags": [
+    "no omega reaches the strong criterion; strong = 6"
+   ]
+  }
+ },
+ "nonlinearity": {
+  "adaption:deepseek-v4.1-flash-1017": {
+   "a": 0.31033077761881933,
+   "beta": 0.40968262653270193,
+   "c": -0.054697755106195255,
+   "contrast": 0.0,
+   "n": 480
+  }
+ }
+}
