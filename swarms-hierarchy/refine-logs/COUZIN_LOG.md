@@ -486,3 +486,16 @@ Pre-registration: `COUZIN_PREREGISTRATION.md` (stamp `results/couzin_prereg_free
   1.5 margin, above the 10-credit stop.
 - By the registered rule GLM-5.3 stays out. No gate, kernel or population call was made. G1 is complete with
   DeepSeek-v4.1 only.
+
+## 2026-12-26 — final report updated with G1–G5
+
+- Owner: "Update the report". `COUZIN_FINAL_REPORT.md`: new §7 (G1–G5); headlines, exact-test table, meaning and limits
+  updated. The table cells of §7 were checked against the result files by script (71 cells, no mismatch).
+- **Corrections to earlier versions,** listed at the top of the report:
+  - "One informed agent steers 55–68% of groups" ignored the chance level. It is now target against other site (Gemma-31B,
+    1 in 40: 58% against 30%).
+  - F3b had 4 strong against 7 weak agents, not 5 against 6.
+  - Claude Sonnet also meets the F3 criteria at its M4b levels, so Gemma-26B was not the only such model.
+- **New post-hoc check:** `code/couzin_baseline.py` → `results/couzin_baseline.json` (no model calls). Among groups that
+  reached consensus, the fraction model is still rejected for both Gemmas and for no other estimable model.
+- Nothing is running or queued. Not pushed.
