@@ -218,3 +218,11 @@ T4 (Δ = observed linear share - share simulated from the arm's own decision mod
 - Control artefact flag: Gemma-4-31B M1 Δ +0.11 [+0.03, +0.17].
 - The cause of Qwen's change is unknown. Adaption removed two models during this run, so a change behind the same
   model name is possible but unverified.
+
+**2026-12-25 20:40 — Post-hoc check and final report** (owner: "Write the report", 25 Dec). Not registered, no
+model calls: `code/safety_t4_p1check.py` refits the T4 Δ on the M0 groups of the original wording (P1) alone, with
+the registered `delta` code and a 200-replicate bootstrap (`results/safety_t4_p1check.json`). Qwen3.5-397B +0.02
+[-0.06, +0.11] (74 groups; November +0.15). Gemma-4-26B +0.08 [-0.00, +0.13] (144 groups; November +0.10).
+Gemma-4-31B control +0.03 [-0.10, +0.16] (40 groups). So Gemma-26B's gap holds under the original wording; the
+pooled model's per-paraphrase P1 value (-0.02) understated it, and the 25 Dec summary above should be read with
+that. Qwen's did not hold. Final report: `refine-logs/SAFETY_T1_T4_REPORT.md`.
